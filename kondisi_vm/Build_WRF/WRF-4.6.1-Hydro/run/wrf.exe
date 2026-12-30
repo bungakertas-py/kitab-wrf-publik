@@ -1,0 +1,4 @@
+#!/bin/sh
+# pembungkus WRF-Hydro (pasang_hydro.sh): OpenMPI 5 btl sm crash di MPI_Scatterv Hydro -> btl self,tcp
+export OMPI_MCA_btl=self,tcp
+exec /home/wrf/Build_WRF/WRF-4.6.1-Hydro/main/wrf.exe "$@"

@@ -1,0 +1,120 @@
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -5.200  105.570          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -5.200  105.570          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-20_23:10:00 = ta -   3000s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -5.520  105.960          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -5.520  105.960          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-20_23:10:00 = ta -   3000s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -5.190  105.990          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -5.190  105.990          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-21_00:10:00 = ta +    600s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.150  106.320          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.150  106.320          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-20_23:10:00 = ta -   3000s
+Station 2 time = 2026-01-21_00:10:00 = ta +    600s
+Keep station 2 and reject station 1.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -5.510  106.380          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -5.510  106.380          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-21_00:10:00 = ta +    600s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  106.710          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  106.710          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-20_23:10:00 = ta -   3000s
+Station 2 time = 2026-01-21_00:10:00 = ta +    600s
+Keep station 2 and reject station 1.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  107.120          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  107.120          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-20_23:10:00 = ta -   3000s
+Station 2 time = 2026-01-21_00:10:00 = ta +    600s
+Keep station 2 and reject station 1.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  107.120          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  107.120          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-21_00:10:00 = ta +    600s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  107.120          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  107.120          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-21_00:10:00 = ta +    600s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  107.120          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  107.120          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-20_23:10:00 = ta -   3000s
+Station 2 time = 2026-01-21_00:10:00 = ta +    600s
+Keep station 2 and reject station 1.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  107.120          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.470  107.120          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-21_00:10:00 = ta +    600s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -7.430  107.430          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -7.430  107.430          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-21_00:10:00 = ta +    600s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.460  107.530          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.460  107.530          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-21_00:10:00 = ta +    600s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -7.740  107.810          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -7.740  107.810          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-21_00:10:00 = ta +    600s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.
+
+Found duplicated stations:
+Station 1 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.460  107.930          F
+Station 2 name and ID =   FM-88 SATOB       JMA SATWIND, HIMAWARI    -6.460  107.930          F
+Analysis  time = 2026-01-21_00:00:00
+Station 1 time = 2026-01-21_00:10:00 = ta +    600s
+Station 2 time = 2026-01-21_01:10:00 = ta +   4200s
+Keep station 1 and reject station 2.

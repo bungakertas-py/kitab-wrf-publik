@@ -1,0 +1,68 @@
+! ==========================================================================
+!  namelist.wps -- WRF / WRF-Chem, 2 domain rasio 3 (9 km + 3 km), Mercator.  Taruh di ~/Build_WRF/WPS-4.6.0
+!  CONTOH AWAL = karhutla Kalimantan 17-21 Sep 2026 (puncak FINN/hotspot 19 Sep). Untuk kasus lain ganti:
+!  start/end_date, ref_lat/ref_lon (+ truelat1 = ref_lat, stand_lon = ref_lon), e_we/e_sn, i/j_parent_start.
+!  Aturan nest dari template CAMx-safe (WRF-ALL/namelist_templates), lolos di Senyar.
+!
+!  d01 (9 km, 357x373)  : 13.4S-16.3N, 99.6-128.4E -> Sumatra, Singapura, Semenanjung Malaysia,
+!                         Jawa-Bali-NTB, Borneo, Sulawesi, Filipina sel., Vietnam sel.
+!                         Untuk melihat SAMPAI MANA asap terbawa.
+!  d02 (3 km, 469x517)  : 5.46S-8.43N, 107.7-120.3E -> SELURUH Borneo + ±1 derajat laut tiap sisi
+!                         (Kalimantan, Sarawak, Brunei, Sabah). 99,9% emisi api sisi Borneo 17-21 Sep (FINN).
+!  BERAT: d01 ±132 ribu + d02 ±241 ribu kolom. SIMETRIS: pusat 1.5N/114E, d02 di tengah d01 (margin 100 sel)
+!         -> 2 domain hanya di VM. Lokal: uji rantai dg max_dom = 1.
+!
+!  ATURAN NEST (pelajaran d02 CAMx Jakarta yang gagal: wrfout pihak ketiga, proyeksi
+!  d01/d02 tak konsisten -> meleset 31 m; time_step 54 -> stempel waktu tak seragam):
+!   - max_dom = 2, parent_grid_ratio = 3
+!   - e_we/e_sn d02 = k*3 + 1  (469 = 156*3+1, 517 = 172*3+1) -> pas di batas sel induk
+!   - Mercator: truelat1 = ref_lat, truelat2 = 0, stand_lon = ref_lon
+!   - &geogrid HARUS identik dg &domains namelist.input (e_we, e_sn, i/j_parent_start, dx)
+!   - namelist.input: time_step 45 (habis membagi 3600), frames_per_outfile 1000
+!
+!  GEOGRID.TBL: biarkan .ARW (bawaan). Di WPS 4.6.0 GEOGRID.TBL.ARW_CHEM hanya SUBSET dari .ARW
+!  (diff: 0 baris khusus ARW_CHEM; EROD/CLAYFRAC/SANDFRAC sudah ada di .ARW) -> tak perlu ditukar.
+! ==========================================================================
+
+&share
+ wrf_core             = 'ARW',
+ max_dom              = 2,
+ start_date           = '2026-09-17_00:00:00', '2026-09-17_00:00:00',
+ end_date             = '2026-09-21_00:00:00', '2026-09-21_00:00:00',
+ interval_seconds     = 10800,
+ io_form_geogrid      = 2,
+ debug_level          = 0,
+/
+
+&geogrid
+ parent_id            = 1,   1,
+ parent_grid_ratio    = 1,   3,
+ i_parent_start       = 1,   101,
+ j_parent_start       = 1,   101,
+ e_we                 = 357, 469,
+ e_sn                 = 373, 517,
+ geog_data_res        = 'default', 'default',
+ dx                   = 9000,
+ dy                   = 9000,
+ map_proj             = 'mercator',
+ ref_lat              = 1.5,
+ ref_lon              = 114.0,
+ truelat1             = 1.5,
+ truelat2             = 0,
+ pole_lat             = 90,
+ pole_lon             = 0,
+ stand_lon            = 114.0,
+ geog_data_path       = '../WPS_GEOG/',
+ opt_geogrid_tbl_path = './geogrid/',
+/
+
+&ungrib
+ out_format           = 'WPS',
+ prefix               = 'FILE',
+/
+
+&metgrid
+ fg_name              = 'FILE',
+ io_form_metgrid      = 2,
+ opt_metgrid_tbl_path = './metgrid/',
+/

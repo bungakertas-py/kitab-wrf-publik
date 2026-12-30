@@ -1,0 +1,40 @@
+!======================================================================
+!  mozcart.inp -- namelist anthro_emis: EDGAR v8.1 2022 -> WRF-Chem MOZCART (chem_opt = 112)
+!  Taruh & jalankan di ~/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/anthro_emiss/src, setelah real.exe ke-1:
+!      ln -sf ~/Build_WRF/WRF-4.6.1-CHEM/run/wrfinput_d0* .
+!      ./anthro_emis < mozcart.inp > anthro.log
+!      ln -sf $PWD/wrfchemi_* ~/Build_WRF/WRF-4.6.1-CHEM/run/
+!  Hasil (mode diurnal): wrfchemi_00z_d0X + wrfchemi_12z_d0X  (namelist.input: io_style_emissions=1)
+!
+!  Path RELATIF terhadap folder anthro_emiss/src -> sama di laptop & VM (susunan ~/Build_WRF + ~/DATA sama).
+!  Contoh isian = kasus awal KARHUTLA KALIMANTAN 17-21 Sep 2026 (2 domain).
+!======================================================================
+&CONTROL
+
+! ================= GANTI PER KASUS (samakan dg namelist.input) =================
+ domains             = 2                        ! = max_dom
+ start_output_time   = '2026-09-17_00:00:00'    ! = tanggal mulai; menentukan BULAN emisi yang dipakai
+ data_yrs_offset     = 4                        ! = tahun simulasi - 2022  (2026 -> 4, 2023 -> 1)
+! ==============================================================================
+
+! ============================ TETAP ============================
+ wrf_dir             = '.'                      ! wrfinput_d0X di-link ke folder ini
+ serial_output       = .false.                  ! diurnal 00z/12z (io_style_emissions = 1)
+ emissions_zdim_stag = 1                        ! emisi permukaan; = kemit di namelist.input
+ anthro_dir          = '../../../../../DATA/EDGAR2022_MOZART'
+ src_file_prefix     = 'EDGAR_2022_emi_'        ! file = prefix // nama // suffix
+ src_file_suffix     = '.0.1x0.1.nc'
+ sub_categories      = 'emis_tot'               ! nama variabel di tiap file
+! nama(MW g/mol). NOx sudah dalam massa NO oleh converter -> MW 30. Aerosol: MW diabaikan.
+ src_names = 'NOx(30)','CO(28)','SO2(64)','NH3(17)',
+             'BIGALK(72)','BIGENE(56)','C2H4(28)','C2H5OH(46)','C2H6(30)','C3H6(42)','C3H8(44)',
+             'CH2O(30)','CH3CHO(44)','CH3COCH3(58)','CH3OH(32)','MEK(72)','TOLUENE(92)',
+             'OC(12)','BC(12)','PM25_OTHER(1)','PM10_COARSE(1)'
+! 'WRF -> sumber' ; (a) = aerosol. Slot = emiss_opt 8 (mozcem) di Registry 4.6.1.
+! PM25_OTHER/PM10_COARSE = PM tanpa BC/OM dan PM kasar (converter) -> tidak hitung ganda dg BC/OC.
+ emis_map  = 'NO->NOx','CO->CO','SO2->SO2','NH3->NH3',
+             'BIGALK->BIGALK','BIGENE->BIGENE','C2H4->C2H4','C2H5OH->C2H5OH','C2H6->C2H6',
+             'C3H6->C3H6','C3H8->C3H8','CH2O->CH2O','CH3CHO->CH3CHO','CH3COCH3->CH3COCH3',
+             'CH3OH->CH3OH','MEK->MEK','TOLUENE->TOLUENE',
+             'OC(a)->OC','BC(a)->BC','PM_25(a)->PM25_OTHER','PM_10(a)->PM10_COARSE'
+/

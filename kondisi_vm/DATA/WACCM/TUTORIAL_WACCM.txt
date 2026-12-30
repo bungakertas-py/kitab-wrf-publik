@@ -1,0 +1,58 @@
+TUTORIAL UNDUH WACCM LEWAT FORM (tautan unduh dikirim ke email)
+==================================================================
+Isi form dicek terhadap halaman yang aktif pada 22 Des 2026.
+
+KAPAN PAKAI FORM INI
+- unduh.sh di folder ini hanya bisa mengambil arsip langsung ±1 tahun terakhir
+  (per 22 Des 2026: 4 Des 2025 s/d 29 Des 2026), GLOBAL, ±8,6 GB per hari.
+- Form ini menyediakan data 20 Agustus 2019 s/d 2 minggu lalu, dipotong sesuai
+  kotak wilayah dan tanggal, jadi file jauh lebih kecil (Senyar 5 hari = ratusan MB).
+- Senyar (Nov 2025) dan Jakarta Agustus 2023 HARUS lewat form ini.
+
+LINK FORM
+  https://www.acom.ucar.edu/waccm/download.shtml
+
+LANGKAH
+1. Buka link di browser (JavaScript harus aktif).
+2. Kontak: isi E-mail (WAJIB, tautan unduh dikirim ke sini).
+   Nama, afiliasi, dan tujuan pemakaian boleh dikosongkan.
+3. Simulation: WACCM (satu-satunya pilihan).
+4. Kotak wilayah, dalam derajat:
+     North latitude (-90..90)      South latitude (-90..90)
+     West longitude (0..360)       East longitude (0..360)
+   Bujur Indonesia (95-141 BT) ditulis apa adanya.
+   ATURAN: kotak harus menutup SELURUH domain d01 + margin minimal 3 derajat
+   di tiap sisi. Kalau kurang, MOZART2CAMx berhenti dengan pesan "not covered".
+   Batas d01 bisa dilihat dari geo_em.d01.nc hasil geogrid:
+     ncdump -h geo_em.d01.nc | grep -E 'corner_lats|corner_lons'
+5. Tanggal (Starting date dan Ending date, pilih tahun/bulan/hari):
+   - mulai  = 1 hari SEBELUM awal run
+   - akhir  = 1 hari SESUDAH akhir run
+   - maksimal 32 hari per permintaan; lebih panjang -> pecah jadi beberapa permintaan
+   - data tiap 6 jam (00/06/12/18Z), satu file netCDF per permintaan
+   - saran ACOM: minta 1 hari dulu untuk melihat ukuran file
+6. Klik Submit.
+7. Email PERTAMA = konfirmasi permintaan. Email KEDUA = tautan unduh file .nc.
+   Tunggu email kedua.
+8. Unduh di Debian, langsung ke folder ini (salin tautan dari email kedua):
+     cd ~/DATA/WACCM && curl -fL -C - -O "TAUTAN_DARI_EMAIL"
+   Kalau putus, ulangi perintah yang sama (curl -C - melanjutkan).
+9. Cek isi file. P0, hyam, hybm WAJIB ada (tanpa itu MOZART2CAMx STOP 7006):
+     ncdump -h NAMA_FILE.nc | grep -E ' P0| hyam| hybm| PS\(| lat = | lon = | time = '
+     ncdump -v date NAMA_FILE.nc | tail -3        # cek rentang tanggal
+10. Pakai:
+   - CAMx     : WACCM_FILE=/home/ayas/DATA/WACCM/NAMA_FILE.nc
+                di ~/Build_WRF/WRF-CAMx/case.conf
+   - WRF-Chem : dir_moz = '/home/ayas/DATA/WACCM/' dan fn_moz = 'NAMA_FILE.nc'
+                di mozbc.inp
+
+CONTOH ISIAN YANG SUDAH TERBUKTI
+- Siklon Senyar, run 24-27 Nov 2025 (d01 Mercator, lon 90-106, lat -4..+12):
+    North 14, South -6, West 88, East 108, tanggal 2025-11-24 s/d 2025-11-28
+    -> lulus MOZART2CAMx (Juli 2026). Hasil: lat 21 titik, lon 16 titik.
+- Jakarta (contoh di modul CAMx Bersih, sesuaikan dengan d01 Anda):
+    North 3, South -15, West 98, East 116
+
+Screenshot tiap langkah ada di modul CAMx Bersih:
+WACCMbox1.png (form kontak), WACCMbox2.png (kotak lat/lon + Submit),
+WACCMemailfirst.png (email konfirmasi), WACCMemailsecond.png (email tautan unduh).

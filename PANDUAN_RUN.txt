@@ -1,0 +1,244 @@
+==========================================================================================
+ PANDUAN RUN (sintaks per langkah) -- WPS, WRF-ARW, WRFDA, WRF-Chem, CAMx, ARWpost
+ Disusun 24 Des 2026 dari run nyata di VM wrf-ras (kasus karhutla Kalimantan 17-22 Sep 2026)
+ dan modul S2-WRFDA / Modul CAMx Bersih. Contoh angka = kasus Kalimantan; ganti per kasus.
+==========================================================================================
+
+------------------------------------------------------------------------------------------
+ 0. ATURAN UMUM (baca dulu)
+------------------------------------------------------------------------------------------
+ Singkatan folder (ketik di tiap terminal/tmux baru):
+   W=~/Build_WRF/WPS-4.6.0
+   A=~/Build_WRF/WRF-4.6.1-ARW/run
+   R=~/Build_WRF/WRF-4.6.1-CHEM/run
+   T=~/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main
+   V=~/Build_WRF/WRFDA-4.6.1/var
+   export CAMX_HOME=$HOME/CAMx
+   ulimit -s unlimited            # WAJIB untuk real/wrf (terutama chem); sudah ada di ~/.bashrc
+
+ Jumlah proses MPI (-np) = jumlah CORE FISIK (bukan vCPU), dan JANGAN bilangan prima
+   (11, 13, ...) -> domain dipecah jadi lajur, boros memori. VM 22 vCPU = 11 core -> -np 10.
+
+ Proses lama (real, wrf, compile) jalankan di tmux ATAU nohup:
+   tmux new -s nama            -> jalankan perintah -> Ctrl+b lalu d (tinggal); balik: tmux attach -t nama
+   nohup mpirun -np 10 ./wrf.exe > wrf_run.log 2>&1 & disown      (satu baris; & SEBELUM disown)
+
+ Cek sukses:
+   real.exe : tail -1 rsl.error.0000  -> "SUCCESS COMPLETE REAL_EM INIT"
+   wrf.exe  : tail -1 rsl.error.0000  -> "SUCCESS COMPLETE WRF"
+   gagal    : grep -B8 -A3 FATAL rsl.error.0000
+
+ Mengubah namelist/.inp: pakai sed (contoh di bawah) ATAU nano. Selalu cek hasilnya dengan grep.
+   Pola sed: sed -i 's/^\( kunci *= *\).*/\1NILAI_BARU,/' file    -> hanya nilai di kanan '=' yang diganti.
+
+------------------------------------------------------------------------------------------
+ 1. DATA PER KASUS (satu-satunya yang diunduh tiap studi kasus)
+------------------------------------------------------------------------------------------
+ Semua lewat ~/DATA/<folder>/unduh.sh (tanpa argumen = interaktif + penjelasan; --cek = lihat dulu).
+ Contoh run 17 Sep 00Z - 22 Sep 00Z:
+   cd ~/DATA/gfs         && bash unduh.sh --mulai 2026091700 --sampai 2026092200 --tiap 6 --jam 0-3
+   cd ~/DATA/obs/upper   && bash unduh.sh --mulai 2026091700        # hanya jam analisis DA
+   cd ~/DATA/obs/surface && bash unduh.sh --mulai 2026091700
+   cd ~/DATA/finn        && bash unduh.sh --mulai 20260917 --sampai 20260922 && gunzip -k *.gz
+   cd ~/DATA/WACCM       && bash unduh.sh --mulai 20260916 --sampai 20260922      # +-8,6 GB/hari, tanpa form (+-1 thn terakhir)
+                            python3 gabung_waccm.py                              # interaktif: kotak = d01 + 3 derajat
+                            python3 gabung_waccm.py --cek waccm_20260916_20260922.nc   # 46/46 spesies harus ada
+ GFS: siklus tiap 6 jam, ambil f000+f003 -> data tiap 3 jam = interval_seconds 10800.
+ GEN_BE (CV5/CV7) saja yang butuh --jam 0-24 (folder ~/DATA/genbe_gfs).
+
+------------------------------------------------------------------------------------------
+ 2. WPS (sama untuk ARW, Chem, DA, CAMx)
+------------------------------------------------------------------------------------------
+   cd $W
+   nano namelist.wps                 # tanggal, domain (lihat tabel GANTI di bagian 9)
+   ./geogrid.exe                     # -> geo_em.d0X.nc   (cukup sekali per domain)
+   rm -f GRIBFILE.* FILE:*
+   ./link_grib.csh ~/DATA/gfs/gfs.0p25.*          # folder gfs hanya berisi f000+f003
+   ln -sf ungrib/Variable_Tables/Vtable.GFS Vtable
+   ./ungrib.exe                      # -> FILE:YYYY-MM-DD_HH   (jumlah = waktu tiap 3 jam)
+   ./metgrid.exe                     # -> met_em.d0X.*  ; cek: ls met_em.d0* | wc -l
+   ncdump -h $(ls met_em.d01.* | head -1) | grep num_metgrid_levels   # harus = num_metgrid_levels namelist.input (34)
+
+------------------------------------------------------------------------------------------
+ 3. WRF-ARW (meteorologi saja; contoh Senyar)
+------------------------------------------------------------------------------------------
+   cd $A
+   ln -sf $W/met_em.d0* .
+   nano namelist.input               # tanggal, run_days, e_we/e_sn/i,j_parent_start = namelist.wps
+   mpirun -np 10 ./real.exe && tail -1 rsl.error.0000        # -> wrfinput_d0X, wrfbdy_d01
+   (opsional: DA bagian 4 di sini)
+   nohup mpirun -np 10 ./wrf.exe > wrf_run.log 2>&1 & disown
+
+------------------------------------------------------------------------------------------
+ 4. WRFDA 3DVAR CV3 (modul S2 Track A) -- untuk ARW, SETELAH real.exe
+------------------------------------------------------------------------------------------
+ 4a. OBSPROC (observasi little_r -> ob.ascii)
+   cd $V/obsproc
+   cat ~/DATA/obs/surface/SURFACE_OBS:2026091700 ~/DATA/obs/upper/OBS:2026091700 > obs.2026091700
+   nano namelist.obsproc             # lihat tabel OBSPROC di bagian 9
+   ./obsproc.exe >& obsproc.log && tail -20 obsproc.log      # tanpa FATAL, ribuan obs
+   cp obs_gts_2026-09-17_00:00:00.3DVAR ob.ascii
+ 4b. 3DVAR (folder kerja var/run; da_wrfvar.exe, da_update_bc.exe, LANDUSE.TBL sudah ter-link)
+   cd $V/run
+   ln -sf be.dat.cv3 be.dat                       # B-matrix generik CV3 (tanpa gen_be)
+   cp $V/obsproc/ob.ascii ob.ascii
+   ln -sf $A/wrfinput_d01 fg                      # first guess (untuk Chem: $R/wrfinput_d01)
+   nano namelist.input                            # tabel WRFDA di bagian 9; cv_options=3
+   ./da_wrfvar.exe > da_wrfvar.log 2>&1           # serial (BUKAN mpirun) -> wrfvar_output
+ 4c. Perbarui batas
+   ln -sf $A/wrfbdy_d01 wrfbdy_d01                # link -> file asli di run ikut ter-update
+   ln -sf $A/wrfinput_d01 wrfinput_d01            # wrfinput ASLI (sebelum diganti)
+   ./da_update_bc.exe                             # parame.in sudah benar (da_file=./wrfvar_output)
+ 4d. Pakai hasil analisis
+   ARW  : cp wrfvar_output $A/wrfinput_d01
+   CHEM : JANGAN cp (kimia hilang!) -> pakai ncks, bagian 5 langkah 5f.
+ Catatan: hanya d01 yang dianalisis (d02 opsional: domains_d02.snippet di WRFDA/namelist_senyar).
+
+------------------------------------------------------------------------------------------
+ 5. WRF-Chem MOZCART (chem_opt=112) + EDGAR + MEGAN + FINN + WACCM
+------------------------------------------------------------------------------------------
+ 5a. real.exe ke-1 (chem_opt = 0) -> wrfinput sebagai PETA GRID untuk tool
+   cd $R && ln -sf $W/met_em.d0* .
+   sed -i 's/^\( chem_opt *= *\)[0-9]*, *[0-9]*,/\10,     0,/' namelist.input && grep "^ chem_opt" namelist.input
+   mpirun -np 10 ./real.exe && tail -1 rsl.error.0000
+ 5b. Tool emisi -- tiap tool DI FOLDERNYA, wrfinput di-link masuk, hasil di-link ke run
+   # antropogenik EDGAR (mozcart.inp: start_output_time = bulan emisi, data_yrs_offset = tahun-2022)
+   cd $T/anthro_emiss/src && ln -sf $R/wrfinput_d0* .
+   ./anthro_emis < mozcart.inp > anthro.log && ln -sf $PWD/wrfchemi_*_d0* $R/
+   # biogenik MEGAN (bioemis.inp: domains = max_dom)
+   cd $T/megan_bio_emiss && ln -sf $R/wrfinput_d0* .
+   ./megan_bio_emiss < bioemis.inp > megan.log && ln -sf $PWD/wrfbiochemi_d0* $R/
+   # kebakaran FINN (fire.inp: start/end_date + 1 fire_filename per hari; maks 366)
+   cd $T/fire_emiss/src && ln -sf $R/wrfinput_d0* .
+   ./fire_emis < fire.inp > fire.log && tail -3 fire.log && ln -sf $PWD/wrffirechemi_d0* $R/
+   ls wrffirechemi_d01_* | wc -l                  # >= jumlah jam run + 1
+   # kolom O3 di atas model + deposisi Wesely (cukup sekali per domain)
+   cd $T/wes_coldens && ln -sf $R/wrfinput_d0* .
+   ./exo_coldens <<< "&control domains=2 /" && ./wesely <<< "&control domains=2 /"
+   ln -sf $PWD/exo_coldens_d0* $PWD/wrf_season_wes_usgs_d0*.nc $R/
+ 5c. real.exe ke-2 (chem_opt = 112) -> wrfinput/wrfbdy FINAL (MEGAN masuk, slot kimia dibuat)
+   cd $R
+   sed -i 's/^\( chem_opt *= *\)[0-9]*, *[0-9]*,/\1112,   112,/' namelist.input && grep "^ chem_opt" namelist.input
+   mpirun -np 10 ./real.exe && tail -1 rsl.error.0000
+   (Kalimantan 2 domain butuh RAM +-100-110 GB -> VM c3-highmem-22 176 GB)
+ 5d. mozbc (WACCM -> kimia awal & batas)
+   cd $T/mozbc && ln -sf $R/wrfinput_d0* $R/wrfbdy_d01 $R/met_em.d0* .
+   # fn_moz di mozbc.inp = file hasil gabung_waccm.py
+   sed -i 's/^\( domain *= *\)[0-9]*/\11/; s/^\( do_bc *= *\)\.[a-z]*\./\1.true./' mozbc.inp
+   ./mozbc < mozbc.inp > mozbc_d01.log           # d01: IC + BC
+   sed -i 's/^\( domain *= *\)[0-9]*/\12/; s/^\( do_bc *= *\)\.[a-z]*\./\1.false./' mozbc.inp
+   ./mozbc < mozbc.inp > mozbc_d02.log           # d02: IC saja
+ 5e. CEK mozbc (pengaman gagal-senyap)
+   python3 ~/BuildWRF/WRF-Chem-upgrade/cek_mozbc.py      # harus LULUS
+ 5f. (opsional) DA untuk Chem: jalankan bagian 4a-4c dengan fg -> $R/wrfinput_d01 dan link wrfbdy/wrfinput ke $R, lalu:
+   sudo apt-get install -y nco                   # sekali
+   cp $R/wrfinput_d01 $R/wrfinput_d01.sebelum_da
+   ncks -A -v U,V,T,QVAPOR,PH,P,MU,PSFC $V/run/wrfvar_output $R/wrfinput_d01   # hanya cuaca, kimia tetap
+   python3 ~/BuildWRF/WRF-Chem-upgrade/cek_mozbc.py      # kimia harus masih LULUS
+ 5g. wrf.exe
+   cd $R && ulimit -s unlimited
+   nohup mpirun -np 10 ./wrf.exe > wrf_run.log 2>&1 & disown
+   grep "Timing for main" rsl.out.0000 | tail -3          # kecepatan
+   # taksiran total (setelah +-30 menit):
+   grep "Timing for main" rsl.out.0000 | tail -40 | awk '{w+=$9; if($8=="1:")n++} END{r=w/(n*45); printf "%.2f s/s -> %.1f jam\n", r, r*432000/3600}'
+   Hanya d01 (lebih cepat): sed -i 's/^\( max_dom *= *\)[0-9]*/\11/' namelist.input  (tanpa ulang real)
+
+------------------------------------------------------------------------------------------
+ 6. CAMx v7.32 (Modul CAMx Bersih) -- dari wrfout WRF-ARW
+------------------------------------------------------------------------------------------
+ Skrip modul ada di $CAMX_HOME/modul. Tiap gen_*.py / camx_grid.py punya blok "KONFIGURASI" di atas: ganti CASE,
+ nama file, dan tanggal sesuai kasus (CASE dipakai di nama keluaran, mis. o3map.<CASE>). Urutan & isi = Modul CAMx Bersih.
+ SYARAT dari run WRF-ARW (pelajaran Jul 2026):
+   - wrfout per jam: history_interval = 60, 60 (D01_FREQ/D02_FREQ di camx_grid.py = history_interval; 180 bisa
+     (FIX-15) tapi per jam lebih bersih). frames_per_outfile besar -> 1 wrfout per domain.
+   - Proyeksi Lambert ATAU Mercator, 1 atau 2 domain (nest diselaraskan otomatis oleh camx_grid.py + buffer d02).
+   - WACCM harus menutupi d01 + >= 3 derajat dan memuat P0/hyam/hybm/PS (tanpa itu MOZART STOP 7006).
+ 6.0 Data per kasus + link
+   cd ~/DATA/OMI && bash unduh.sh --mulai 20260917 --sampai 20260921          # omi_<YYYYMMDD>.txt (+1 hari cadangan)
+   cd ~/DATA/WACCM && python3 gabung_waccm.py                                   # file gabungan untuk WACCM_FILE
+   ln -sf $A/wrfout_d01_<tgl> $CAMX_HOME/data/wrfout/wrfout_d01
+   ln -sf $A/wrfout_d02_<tgl> $CAMX_HOME/data/wrfout/wrfout_d02
+   (data/edgar -> ~/DATA/edgar_2022, data/waccm -> ~/DATA/WACCM, data/omi -> ~/DATA/OMI sudah di-link pasca_install)
+   ulimit -s unlimited
+ 6.1 Grid CAMx (selaras dengan WRF)
+   cp $CAMX_HOME/modul/camx_grid.py $CAMX_HOME/run/ && cd $CAMX_HOME/run
+   python3 camx_grid.py                          # -> grid_values.txt (acuan semua langkah)
+ 6.2 WRFCAMx (meteorologi CAMx)
+   cd $CAMX_HOME/src/wrfcamx_v5.2/src && cp $CAMX_HOME/modul/gen_wrfcamx_job.py .
+   python3 gen_wrfcamx_job.py
+   ./wrfcamx < wrfcamx_d01.job
+   ./wrfcamx < wrfcamx_d02.job                   # bila 2 domain
+   cp camx.*.nc* $CAMX_HOME/run/met/
+ 6.3 O3MAP (kolom ozon)
+   cd $CAMX_HOME/src/src_v3.1 && cp $CAMX_HOME/modul/gen_o3map_inp.py .
+   python3 gen_o3map_inp.py && ./o3map < o3map.inp
+   cp o3map.<CASE> $CAMX_HOME/run/o3col/
+ 6.4 TUV (laju fotolisis)
+   cd $CAMX_HOME/src/tuv4.8.camx7.30 && cp $CAMX_HOME/modul/gen_tuv_inp.py .
+   python3 gen_tuv_inp.py && ./src/tuv
+   cp tuv.CB6r4.<CASE> $CAMX_HOME/run/photo/
+ 6.5 MOZART2CAMx (IC/BC/TC dari WACCM)
+   cd $CAMX_HOME/src/mozart2camx_v4.2/src && cp $CAMX_HOME/modul/gen_mozart_inp.py .
+   ncdump -h <file WACCM> | grep -E ' P0| hyam| hybm'      # harus ada
+   rm -f bc.d01.nc ic.d01.nc tc.d01.nc           # sisa run lama bikin MOZART2CAMx berhenti
+   python3 gen_mozart_inp.py && ./mozart2camx_CB6r4_CF__WACCM < mozart.inp
+   cp bc.d01.nc ic.d01.nc tc.d01.nc $CAMX_HOME/run/icbc/
+ 6.6 Emisi EDGAR -> CAMx (run_edgar.py: EDGAR_MONTH = bulan episode)
+   cp $CAMX_HOME/modul/run_edgar.py $CAMX_HOME/modul/edgar_to_camx.py $CAMX_HOME/run/ && cd $CAMX_HOME/run
+   python3 run_edgar.py && ls -la emiss/
+ 6.7 CAMx.in + run (DUA TAHAP)
+   cd $CAMX_HOME/src/src.v7.32 && cp $CAMX_HOME/modul/gen_camx_in.py .
+   python3 gen_camx_in.py                        # DIAG=".true." -> cek setup
+   export OMP_NUM_THREADS=1 && ./CAMx.v7.32.noMPI.NCF4.gfortran
+   (lolos = muncul "SUCCESSFUL MODEL STARTUP" + "Diagnostic Initialization Test Complete" -> ubah DIAG=".false.")
+   python3 gen_camx_in.py && nohup ./CAMx.v7.32.noMPI.NCF4.gfortran > camx_run.log 2>&1 & disown
+   ls -la $CAMX_HOME/run/outputs/                # selesai = log berakhir "END SIMULATION"
+ 6.8 Jalur OTOMATIS (alternatif modul): semua langkah 6.1-6.7 sekaligus
+   cd ~/Build_WRF/WRF-CAMx && nano case.conf     # CASE, tanggal, N_DOMAINS, MAP_PROJ, D0x_WRFOUT/DX/FREQ, WACCM_FILE
+   bash run_camx.sh case.conf --setup-only       # cek setup (lalu tanpa --setup-only untuk run penuh, di tmux/nohup)
+
+------------------------------------------------------------------------------------------
+ 7. ARWpost (wrfout -> GrADS)
+------------------------------------------------------------------------------------------
+   cd ~/Build_WRF/ARWpost
+   nano namelist.ARWpost       # input_root_name (path wrfout), output_root_name, start/end_date, fields
+   ./ARWpost.exe               # -> <output>.ctl + .dat
+
+------------------------------------------------------------------------------------------
+ 8. MASALAH YANG PERNAH TERJADI & SOLUSINYA (Des 2026)
+------------------------------------------------------------------------------------------
+ real.exe ke-2 SIGSEGV di make_chem_profile ...... bug WRF-Chem 4.6.1 MOZCART -> patch_chem_profile.sh
+                                                   (otomatis di build_wrfchem.sh), lalu ./compile em_real
+ ./compile em_real MENGGANTI run/namelist.input .. pulihkan: cd run && cp $(ls -t namelist.input.backup.* | head -1) namelist.input
+ real/wrf signal 9 (Killed) ...................... RAM habis (sudo dmesg -T | grep -i killed) -> RAM VM lebih besar / max_dom 1
+ segfault umum ................................... ulimit -s unlimited
+ fire_emis "failed to read namelist; error=5010" . fire_filename > 5 -> build_fire_emis.sh menaikkan max_files ke 366
+ fire_emis "Failed to open ...tempfor_from_img.nc" 4 file vegetasi di ~/DATA/finn (kit data/finn_veg, otomatis pasca_install 3b)
+ wrf.exe "chem_conv_tr=1 requires cu_diag=1" ..... cu_physics harus keluarga Grell (3 GF dipakai, 5, 10, 93)
+ wrf.exe "pre-v4 version" saat baca wrfchemi ...... force_use_old_data = .true. di &time_control
+ mozbc diam-diam mengisi nol ...................... gabung_waccm.py --cek (spesies) + cek_mozbc.py
+ mozbc tak bisa pindah file harian WACCM .......... gabung jadi 1 file (gabung_waccm.py)
+ ungrib "Cannot open file Vtable" ................. ln -sf ungrib/Variable_Tables/Vtable.GFS Vtable
+ da_wrfvar "Cannot open file be.dat" .............. ln -sf be.dat.cv3 be.dat (di var/run)
+ ungrib dobel jam .................................. link GFS hanya f000+f003 (unduh --jam 0-3)
+
+------------------------------------------------------------------------------------------
+ 9. TABEL "GANTI INI -> JADI INI" PER KASUS BARU
+------------------------------------------------------------------------------------------
+ namelist.wps (WPS)                    | namelist.input (ARW & CHEM run)
+   start_date / end_date               |   run_days, start_*/end_* (end = jam terakhir run)
+   e_we, e_sn, i/j_parent_start         |   e_we, e_sn, i/j_parent_start  (= namelist.wps)
+   ref_lat/ref_lon, truelat1, stand_lon |   dx/dy, time_step (<= 6*dx km, habis bagi 3600)
+ mozcart.inp: start_output_time (bulan), data_yrs_offset = tahun - 2022, domains
+ bioemis.inp: domains        exo/wesely: domains=N        fire.inp: domains, start/end_date, fire_filename(1..n)
+ mozbc.inp  : fn_moz (file gabungan WACCM)
+ namelist.obsproc (OBSPROC)            | namelist.input WRFDA (var/run)
+   obs_gts_filename 'obs.YYYYMMDDHH'   |   analysis_date = jam mulai run
+   time_window_min/analysis/max (+-3j) |   time_window_min/max (+-3 jam)
+   PHIC=MOAD_CEN_LAT=ref_lat           |   &time_control start = end = jam analisis (end_hour 00)
+   XLONC=STANDARD_LON=ref_lon          |   e_we, e_sn d01 ; cu_physics = sama dengan run
+   TRUELAT1=truelat1                   |   cv_options = 3 (be.dat.cv3)
+   NESTIX = e_sn  ; NESTJX = e_we      |
+   NESTI = j_parent_start ; NESTJ = i_parent_start
+ CAMx: CASE + nama file di blok KONFIGURASI tiap gen_*.py; EDGAR_MONTH di run_edgar.py.
+==========================================================================================

@@ -1,0 +1,20 @@
+#!/bin/bash
+R=/home/ayas/Build_WRF/WRF-CAMx
+ck(){ if [ -e "$1" ]; then echo "  [ADA]    $1"; else echo "  [TDK ADA] $1"; fi; }
+echo "== executable =="
+ck "$R/src/src.v7.32/CAMx.v7.32.noMPI.NCF4.gfortran"
+ck "$R/src/wrfcamx_v5.2/src/wrfcamx"
+ck "$R/src/src_v3.1/o3map"
+ck "$R/src/tuv4.8.camx7.30/src/tuv"
+ck "$R/src/mozart2camx_v4.2/src/mozart2camx_CB6r4_CF__WACCM"
+echo "== chemparam (kandidat lokasi) =="
+ck "$R/src/v7.32.specific.inputs/inputs/CAMx7.32.chemparam.CB6r4_CF3_COMPLX"
+ck "$R/testcase/inputs/CAMx7.32.chemparam.CB6r4_CF3_COMPLX"
+echo "== data =="
+ck "$R/met/wrfout_d01_jakarta"
+ck "$R/met/wrfout_d02_jakarta"
+ck "/home/ayas/DATA/WACCM/waccm-20260704054749154547.nc"
+ck "/home/ayas/DATA/OMI"
+ck "/mnt/d/DATA EDGAR/v8.1_AP"
+echo "== TUV DATA symlinks (perlu utk run TUV) =="
+ck "$R/src/tuv4.8.camx7.30/DATAE1"

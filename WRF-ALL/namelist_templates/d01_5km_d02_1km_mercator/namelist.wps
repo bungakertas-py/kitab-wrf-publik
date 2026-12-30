@@ -1,0 +1,64 @@
+! ==========================================================================
+!  namelist.wps  --  TEMPLATE WPS "CAMx-safe"   [KONFIG B · MERCATOR: d01 5km + d02 1km]
+!  Kembaran Mercator dari  d01_5km_d02_1km/  (Lambert). SPESIFIKASI IDENTIK
+!  (rasio 5, resolusi 5/1 km, e_we/e_sn, i/j_parent, dx) -- yang berbeda HANYA
+!  proyeksi (&geogrid -> mercator) dan contoh tanggal (studi kasus polusi puncak
+!  Jakarta 13-16 Agustus 2023). Salin ke folder WPS, ganti <GANTI>, jalankan
+!  geogrid/ungrib/metgrid. &geogrid HARUS konsisten dg &domains namelist.input.
+!
+!  ATURAN CAMx-safe pada &geogrid (MERCATOR, domain khatulistiwa):
+!   - map_proj = 'mercator'.
+!   - stand_lon = ref_lon  (WAJIB SAMA -> meridian CAMx = pusat geografis).
+!   - truelat1 = ref_lat   (lat sejati = pusat domain; skala benar di tengah).
+!   - truelat2 diabaikan Mercator (di-set 0; -> case.conf PROJ_TLAT2=0).
+!   - parent_grid_ratio, i/j_parent_start, e_we, e_sn  IDENTIK dg namelist.input.
+! ==========================================================================
+
+&share
+ wrf_core             = 'ARW',
+ max_dom              = 2,
+ start_date           = '2023-08-13_00:00:00', '2023-08-13_00:00:00',
+ end_date             = '2023-08-16_00:00:00', '2023-08-16_00:00:00',
+ interval_seconds     = 10800,
+ io_form_geogrid      = 2,
+ debug_level          = 0,
+/
+
+&geogrid
+ parent_id            = 1, 1,
+ parent_grid_ratio    = 1, 5,
+ i_parent_start       = 1, 40,
+ j_parent_start       = 1, 40,
+ e_we                 = 120, 121,
+ e_sn                 = 120, 121,
+ geog_data_res        = 'default', 'default',
+ dx                   = 5000,
+ dy                   = 5000,
+ map_proj             = 'mercator',
+ ref_lat              = -6.230,
+ ref_lon              = 106.845,
+ truelat1             = -6.230,
+ truelat2             = 0,
+ pole_lat             = 90,
+ pole_lon             = 0,
+ stand_lon            = 106.845,
+ geog_data_path       = 'geog',
+ opt_geogrid_tbl_path = './geogrid/',
+/
+
+! --- ALTERNATIF LAMBERT (domain lintang menengah; pakai folder d01_5km_d02_1km/) ---
+!  map_proj  = 'lambert'
+!  truelat1  = truelat2 = <ref_lat>   (Lambert tangen di pusat)
+!  stand_lon = <ref_lon>
+!  -> di case.conf set MAP_PROJ=LAMBERT
+
+&ungrib
+ out_format           = 'WPS',
+ prefix               = 'FILE',
+/
+
+&metgrid
+ fg_name              = 'FILE',
+ io_form_metgrid      = 2,
+ opt_metgrid_tbl_path = './metgrid/',
+/

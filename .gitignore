@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------------
+# Tidak masuk repo (diunduh installer / disimpan di GitHub Releases / sampah build)
+# ---------------------------------------------------------------------
+# sumber WRF/WPS/GEOG/jasper: diunduh installer dari internet
+WRF-ALL/src_tarballs/
+# EDGAR mentah 3 GB: GitHub Releases tag data-edgar-2022 (lihat WRF-ALL/tools/siapkan_rilis_edgar.sh)
+WRF-ALL/data/edgar_2022/
+edgar_2022.tar*
+# bundel lama (sudah digantikan kit) & contoh wrfout besar
+toServer/
+toServer_build*.log
+WRF-CAMx/wrfout_*
+# pengaturan lokal Claude Code (izin/perintah lokal)
+.claude/settings.local.json
+# sampah Python / unduhan / LaTeX (sumber .tex & .pdf tetap masuk)
+__pycache__/
+*.pyc
+*.crdownload
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+# jangan pernah: kunci & kredensial
+*.pem
+id_rsa*
+id_ed25519*
+gcp_wrf*
+.netrc
+.cdsapirc
+
+# hasil run model (wrfout dll, puluhan GB) -- jangan masuk git
+hasil_run/
+
+# paper referensi (hak cipta penerbit) -- tidak masuk repo
+44924-157284-2-PB.pdf

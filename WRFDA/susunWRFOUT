@@ -1,0 +1,31 @@
+#!/bin/bash
+# susunWRFOUT -- tata wrfout forecast seri ke struktur fc/ untuk GEN_BE (NMC)
+# Salin tiap wrfout_d01 (yang sudah bernama WAKTU VALID) dari folder staging
+# per-init ke struktur fc/<waktu_init>/ yang dibaca gen_be_stage0_wrf.ksh.
+# Jalankan dari dalam: ~/Build_WRF/WRFDA-4.6.1/var/scripts/gen_be/
+set -e
+
+# ---- ubah bagian ini bila studi kasus berganti ----
+RAW=~/Build_WRF/WRF-4.6.1-ARW/run/senyar_out/forcast_for_genbe  # wrfout tiap init (A.2)
+FC_DIR=$PWD/fc                   # target; harus sama dgn FC_DIR di gen_be_wrapper.ksh
+START=2025111700                 # waktu init pertama (YYYYMMDDHH)
+NINIT=14                         # jumlah init (00Z & 12Z x 7 hari = 14)
+INTERVAL=12                      # jarak antar init (jam)
+DOMAIN=01                        # 01 = d01
+# ---------------------------------------------------
+
+mkdir -p $FC_DIR
+I=$START
+n=0
+while [ $n -lt $NINIT ]; do
+  if [ ! -d "$RAW/$I" ]; then
+    echo "PERINGATAN: folder init $RAW/$I tidak ada -- lewati"
+  else
+    mkdir -p $FC_DIR/$I
+    cp $RAW/$I/wrfout_d${DOMAIN}_* $FC_DIR/$I/    # frame +12 & +24 (bernama waktu valid)
+    echo "fc/$I  <- $(ls $RAW/$I/wrfout_d${DOMAIN}_* | wc -l) berkas"
+  fi
+  I=$(date -u -d "${I:0:8} ${I:8:2}:00 UTC + $INTERVAL hours" +%Y%m%d%H)
+  n=$((n+1))
+done
+echo "Selesai. Struktur fc/:"; ls $FC_DIR

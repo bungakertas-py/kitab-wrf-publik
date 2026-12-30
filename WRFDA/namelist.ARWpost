@@ -1,0 +1,32 @@
+! ===========================================================================
+!  namelist.ARWpost  --  Siklon Senyar
+!  plot = 'all_list'  ->  SEMUA variabel mentah wrfout + diagnostik di 'fields'
+!  Ganti per metode:
+!    kontrol : input wrfout kontrol -> output_root_name = 'senyar_kontrol'
+!    DA cv3  : input wrfout DA cv3  -> output_root_name = 'senyar_cv3'
+!    DA cv7  : input wrfout DA cv7  -> output_root_name = 'senyar_cv7'
+!  interp_method = 0 -> level model (eta). Ubah ke 1 utk level tekanan
+!  (interp_levels), mis. utk diagnostik 850 hPa.
+! ===========================================================================
+
+&datetime
+ start_date       = '2025-11-24_00:00:00',
+ end_date         = '2025-11-27_00:00:00',
+ interval_seconds = 10800,
+ tacc             = 0,
+ debug_level      = 0,
+/
+
+&io
+ input_root_name  = './wrfout_d02_2025-11-24_00:00:00'
+ output_root_name = 'senyar_cv7'
+ plot   = 'all_list'
+ fields = 'height,geopt,theta,tc,tk,td,td2,rh,rh2,umet,vmet,pressure,u10m,v10m,wdir,wspd,wd10,ws10,slp,mcape,mcin,lcl,lfc,cape,cin,dbz,max_dbz,clfr'
+ mercator_defs = .true.
+/
+
+&interp
+ interp_method = 0,
+ interp_levels = 1000.,950.,900.,850.,800.,750.,700.,650.,600.,550.,500.,450.,400.,350.,300.,250.,200.,150.,100.,
+ extrapolate   = .true.
+/

@@ -1,0 +1,16 @@
+!======================================================================
+!  bioemis.inp -- namelist megan_bio_emiss (biogenik MEGAN, bio_emiss_opt = 3)
+!  Taruh & jalankan di ~/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/megan_bio_emiss, setelah real.exe ke-1:
+!      ln -sf ~/Build_WRF/WRF-4.6.1-CHEM/run/wrfinput_d0* .
+!      ./megan_bio_emiss < bioemis.inp > megan.log
+!      ln -sf $PWD/wrfbiochemi_d0* ~/Build_WRF/WRF-4.6.1-CHEM/run/
+!  Hasil: wrfbiochemi_d0X -> dibaca real.exe KE-2 (bukan wrf.exe).
+!  Path relatif terhadap folder megan_bio_emiss. Contoh isian = kasus awal Kalimantan (2 domain).
+!======================================================================
+&control
+ domains        = 2                        ! GANTI: = max_dom
+ start_lai_mnth = 1                        ! 1..12 = semua bulan -> berlaku untuk tanggal mana pun
+ end_lai_mnth   = 12                       !   (MEGAN di WRF memakai LAI bulan ini + bulan sebelumnya)
+ wrf_dir        = '.'
+ megan_dir      = '../../../../DATA/megan'
+/

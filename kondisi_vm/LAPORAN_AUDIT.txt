@@ -1,0 +1,1254 @@
+
+===== SISTEM =====
+$ date; hostname; uname -a; grep PRETTY_NAME /etc/os-release
+Wed Dec 30 04:57:33 UTC 2026
+wrf-ras
+Linux wrf-ras 6.12.122+deb13-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+$ nproc; free -h; ulimit -s; df -h ~
+22
+               total        used        free      shared  buff/cache   available
+Mem:           172Gi       2.1Gi       164Gi       632Ki       7.7Gi       170Gi
+Swap:             0B          0B          0B
+unlimited
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p1  492G  249G  223G  53% /
+$ gfortran --version | head -1; gcc --version | head -1; mpirun --version | head -1; nc-config --version; nf-config --version
+GNU Fortran (Debian 14.2.0-19) 14.2.0
+gcc (Debian 14.2.0-19) 14.2.0
+mpirun (Open MPI) 5.0.7
+netCDF 4.9.3
+netCDF-Fortran 4.5.4
+$ for x in aria2c ncks ncdump gh tmux wget curl python3 pdftotext; do printf "%-10s %s\n" $x "$(command -v $x || echo -)"; done
+aria2c     /usr/bin/aria2c
+ncks       /usr/bin/ncks
+ncdump     /usr/bin/ncdump
+gh         -
+tmux       /usr/bin/tmux
+wget       /usr/bin/wget
+curl       /usr/bin/curl
+python3    /usr/bin/python3
+pdftotext  -
+$ python3 -c "import numpy, netCDF4; print(\"numpy\", numpy.__version__, \"netCDF4\", netCDF4.__version__)"
+numpy 2.2.4 netCDF4 1.7.2
+
+===== PAKET_APT_MANUAL =====
+$ apt-mark showmanual | sort | tr "\n" " "; echo
+apparmor apt apt-listchanges apt-utils aria2 base-files base-passwd bash bash-completion bind9-host bison bsdutils build-essential bzip2 ca-certificates coreutils csh curl dash debconf debian-archive-keyring debianutils diffutils dosfstools dpkg e2fsprogs ethtool findutils flex gcc-14-base gce-configs-trixie gce-disk-expand gfortran git google-cloud-cli google-cloud-ops-agent google-compute-engine google-compute-engine-oslogin google-guest-agent google-osconfig-agent grep grub-cloud-amd64 grub-efi-amd64-signed gzip haveged hostname htop init init-system-helpers iptables iputils-ping isc-dhcp-client less libacl1 libapt-pkg7.0 libattr1 libaudit-common libaudit1 libblkid1 libbsd0 libbz2-1.0 libc-bin libc6 libcap-ng0 libcap2 libcrypt1 libdb5.3t64 libdebconfclient0 libgcc-s1 libgmp10 libhdf5-openmpi-dev libhogweed6t64 liblastlog2-2 liblz4-1 liblzma5 libmd0 libmount1 libnetcdff-dev libnettle8t64 libnss-myhostname libnss-resolve libopenmpi-dev libpam-modules libpam-modules-bin libpam-runtime libpam-systemd libpam0g libpcre2-8-0 libpng-dev libseccomp2 libselinux1 libsemanage-common libsemanage2 libsepol2 libsmartcols1 libsqlite3-0 libssl3t64 libstdc++6 libsystemd0 libtinfo6 libudev1 libuuid1 libxxhash0 libzstd1 linux-image-cloud-amd64 linux-sysctl-defaults login login.defs logsave m4 man-db manpages mawk mount nano nco ncurses-base ncurses-bin ncview net-tools netbase netcdf-bin netplan.io openssh-server openssl openssl-provider-legacy passwd pciutils perl perl-base polkitd psmisc python3 python3-netcdf4 python3-numpy python3-pyproj reportbug screen sed shim-signed socat sqv ssh-import-id sudo systemd-resolved systemd-timesyncd sysvinit-utils tar tcpdump tmux traceroute tzdata unattended-upgrades unzip util-linux uuid-runtime vim vim-tiny wget whiptail xz-utils zlib1g zstd 
+
+===== BASHRC_TAMBAHAN =====
+$ grep -nE 'export|ulimit|alias|source|PATH' ~/.bashrc | grep -Ev '(TOKEN|SECRET|PASSW|API_?KEY|ghp_|github_pat_)'
+75:# enable color support of ls and also add handy aliases
+78:    alias ls='ls --color=auto'
+79:    #alias dir='dir --color=auto'
+80:    #alias vdir='vdir --color=auto'
+82:    #alias grep='grep --color=auto'
+83:    #alias fgrep='fgrep --color=auto'
+84:    #alias egrep='egrep --color=auto'
+88:#export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
+90:# some more ls aliases
+91:#alias ll='ls -l'
+92:#alias la='ls -A'
+93:#alias l='ls -CF'
+97:# ~/.bash_aliases, instead of adding them here directly.
+100:if [ -f ~/.bash_aliases ]; then
+101:    . ~/.bash_aliases
+106:# sources /etc/bash.bashrc).
+116:export DIR=/home/wrf/Build_WRF/LIBRARIES
+117:export CC=gcc
+118:export CXX=g++
+119:export FC=gfortran
+120:export FCFLAGS=-m64
+121:export F77=gfortran
+122:export FFLAGS=-m64
+123:export NETCDF=/usr
+124:export HDF5=/usr/lib/x86_64-linux-gnu/hdf5/serial
+125:export LDFLAGS="-L/usr/lib/x86_64-linux-gnu/hdf5/serial/ -L/usr/lib"
+126:export CPPFLAGS="-I/usr/include/hdf5/serial/ -I/usr/include"
+127:export LD_LIBRARY_PATH=/usr/lib
+128:export JASPERLIB=/home/wrf/Build_WRF/LIBRARIES/grib2/lib
+129:export JASPERINC=/home/wrf/Build_WRF/LIBRARIES/grib2/include
+131:export CAMX_HOME=$HOME/CAMx
+132:ulimit -s unlimited
+$ crontab -l 2>&1 | head -20
+no crontab for wrf
+
+===== STRUKTUR_FOLDER =====
+$ cd '/home/wrf/Build_WRF' && du -sh --apparent-size * 2>/dev/null | sort -k2
+1.7M	ARWpost
+192K	ARWpost_V3.tar.gz
+19M	LIBRARIES
+55K	Variasi_Namelist
+35M	WPS-4.6.0
+30M	WPS-4.6.0-old
+4.4M	WPSV4.6.0.TAR.gz
+4.4M	WPSV4.6.0.TAR.gz-old
+33G	WPS_GEOG
+661M	WRF-4.6.1-ARW
+661M	WRF-4.6.1-ARW-old
+95G	WRF-4.6.1-CHEM
+695M	WRF-4.6.1-Hydro
+44M	WRF-CAMx
+11G	WRF-Chem-Tools
+20G	WRF-Hydro-5.3.0-offline
+53M	WRF-Hydro-GIS
+8.5G	WRFDA-4.6.1
+99M	WRFV4.6.1.tar.gz
+99M	WRFV4.6.1.tar.gz-old
+3.6K	genbe
+2.6G	geog_high_res_mandatory.tar.gz
+886	pasang_hydro.log
+1.3K	pasang_hydro_offline.log
+4.8M	pasca_install.log
+3.2M	wrf_hydro_nwm_public-5.3.0.tar.gz
+$ find '/home/wrf/Build_WRF' -maxdepth 2 -type d -not -path '*/.git*' | sort | head -200
+/home/wrf/Build_WRF
+/home/wrf/Build_WRF/ARWpost
+/home/wrf/Build_WRF/ARWpost/arch
+/home/wrf/Build_WRF/ARWpost/scripts
+/home/wrf/Build_WRF/ARWpost/src
+/home/wrf/Build_WRF/ARWpost/util
+/home/wrf/Build_WRF/LIBRARIES
+/home/wrf/Build_WRF/LIBRARIES/grib2
+/home/wrf/Build_WRF/LIBRARIES/jasper-1.900.1
+/home/wrf/Build_WRF/LIBRARIES/jasper-1.900.1-old
+/home/wrf/Build_WRF/Variasi_Namelist
+/home/wrf/Build_WRF/Variasi_Namelist/1_pulau_kalimantan
+/home/wrf/Build_WRF/Variasi_Namelist/2_provinsi_kalteng
+/home/wrf/Build_WRF/Variasi_Namelist/3_kota_palangkaraya
+/home/wrf/Build_WRF/Variasi_Namelist/_dasar
+/home/wrf/Build_WRF/WPS-4.6.0
+/home/wrf/Build_WRF/WPS-4.6.0-old
+/home/wrf/Build_WRF/WPS-4.6.0-old/arch
+/home/wrf/Build_WRF/WPS-4.6.0-old/cmake
+/home/wrf/Build_WRF/WPS-4.6.0-old/external
+/home/wrf/Build_WRF/WPS-4.6.0-old/geogrid
+/home/wrf/Build_WRF/WPS-4.6.0-old/metgrid
+/home/wrf/Build_WRF/WPS-4.6.0-old/ungrib
+/home/wrf/Build_WRF/WPS-4.6.0-old/util
+/home/wrf/Build_WRF/WPS-4.6.0/arch
+/home/wrf/Build_WRF/WPS-4.6.0/cmake
+/home/wrf/Build_WRF/WPS-4.6.0/external
+/home/wrf/Build_WRF/WPS-4.6.0/geogrid
+/home/wrf/Build_WRF/WPS-4.6.0/metgrid
+/home/wrf/Build_WRF/WPS-4.6.0/ungrib
+/home/wrf/Build_WRF/WPS-4.6.0/util
+/home/wrf/Build_WRF/WPS_GEOG
+/home/wrf/Build_WRF/WPS_GEOG/albedo_modis
+/home/wrf/Build_WRF/WPS_GEOG/albedo_ncep
+/home/wrf/Build_WRF/WPS_GEOG/clayfrac_5m
+/home/wrf/Build_WRF/WPS_GEOG/erod
+/home/wrf/Build_WRF/WPS_GEOG/greenfrac_fpar_modis
+/home/wrf/Build_WRF/WPS_GEOG/lai_modis_10m
+/home/wrf/Build_WRF/WPS_GEOG/lai_modis_30s
+/home/wrf/Build_WRF/WPS_GEOG/maxsnowalb
+/home/wrf/Build_WRF/WPS_GEOG/maxsnowalb_modis
+/home/wrf/Build_WRF/WPS_GEOG/modis_landuse_20class_30s_with_lakes
+/home/wrf/Build_WRF/WPS_GEOG/modis_landuse_21class_30s
+/home/wrf/Build_WRF/WPS_GEOG/orogwd_10m
+/home/wrf/Build_WRF/WPS_GEOG/orogwd_1deg
+/home/wrf/Build_WRF/WPS_GEOG/orogwd_20m
+/home/wrf/Build_WRF/WPS_GEOG/orogwd_2deg
+/home/wrf/Build_WRF/WPS_GEOG/orogwd_30m
+/home/wrf/Build_WRF/WPS_GEOG/sandfrac_5m
+/home/wrf/Build_WRF/WPS_GEOG/soiltemp_1deg
+/home/wrf/Build_WRF/WPS_GEOG/soiltype_bot_2m
+/home/wrf/Build_WRF/WPS_GEOG/soiltype_bot_30s
+/home/wrf/Build_WRF/WPS_GEOG/soiltype_top_2m
+/home/wrf/Build_WRF/WPS_GEOG/soiltype_top_30s
+/home/wrf/Build_WRF/WPS_GEOG/topo_gmted2010_30s
+/home/wrf/Build_WRF/WPS_GEOG/varsso
+/home/wrf/Build_WRF/WPS_GEOG/varsso_10m
+/home/wrf/Build_WRF/WPS_GEOG/varsso_2m
+/home/wrf/Build_WRF/WPS_GEOG/varsso_5m
+/home/wrf/Build_WRF/WRF-4.6.1-ARW
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/.ci
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/Registry
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/arch
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/chem
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/cmake
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/confcheck
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/doc
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/dyn_em
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/external
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/frame
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/hydro
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/inc
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/main
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/phys
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/run
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/share
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/test
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/tools
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/var
+/home/wrf/Build_WRF/WRF-4.6.1-ARW-old/wrftladj
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/.ci
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/Registry
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/arch
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/chem
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/cmake
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/confcheck
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/doc
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/dyn_em
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/external
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/frame
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/hydro
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/inc
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/main
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/phys
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/run
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/share
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/test
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/tools
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/var
+/home/wrf/Build_WRF/WRF-4.6.1-ARW/wrftladj
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/.ci
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/Registry
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/arch
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/chem
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/cmake
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/confcheck
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/doc
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/dyn_em
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/external
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/frame
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/hydro
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/inc
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/main
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/phys
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/run
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/share
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/test
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/tools
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/var
+/home/wrf/Build_WRF/WRF-4.6.1-CHEM/wrftladj
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/.ci
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/Registry
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/arch
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/chem
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/cmake
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/confcheck
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/doc
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/dyn_em
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/external
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/frame
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/hydro
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/inc
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/main
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/phys
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/run
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/share
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/test
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/tools
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/var
+/home/wrf/Build_WRF/WRF-4.6.1-Hydro/wrftladj
+/home/wrf/Build_WRF/WRF-CAMx
+/home/wrf/Build_WRF/WRF-CAMx/namelist_templates
+/home/wrf/Build_WRF/WRF-CAMx/run
+/home/wrf/Build_WRF/WRF-CAMx/src
+/home/wrf/Build_WRF/WRF-Chem-Tools
+/home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main
+/home/wrf/Build_WRF/WRF-Hydro-5.3.0-offline
+/home/wrf/Build_WRF/WRF-Hydro-5.3.0-offline/tests
+/home/wrf/Build_WRF/WRF-Hydro-5.3.0-offline/trunk
+/home/wrf/Build_WRF/WRF-Hydro-GIS
+/home/wrf/Build_WRF/WRF-Hydro-GIS/docs
+/home/wrf/Build_WRF/WRF-Hydro-GIS/jakarta
+/home/wrf/Build_WRF/WRF-Hydro-GIS/wrfhydro_gis
+/home/wrf/Build_WRF/WRFDA-4.6.1
+/home/wrf/Build_WRF/WRFDA-4.6.1/.ci
+/home/wrf/Build_WRF/WRFDA-4.6.1/Registry
+/home/wrf/Build_WRF/WRFDA-4.6.1/arch
+/home/wrf/Build_WRF/WRFDA-4.6.1/chem
+/home/wrf/Build_WRF/WRFDA-4.6.1/cmake
+/home/wrf/Build_WRF/WRFDA-4.6.1/confcheck
+/home/wrf/Build_WRF/WRFDA-4.6.1/doc
+/home/wrf/Build_WRF/WRFDA-4.6.1/dyn_em
+/home/wrf/Build_WRF/WRFDA-4.6.1/external
+/home/wrf/Build_WRF/WRFDA-4.6.1/frame
+/home/wrf/Build_WRF/WRFDA-4.6.1/hydro
+/home/wrf/Build_WRF/WRFDA-4.6.1/inc
+/home/wrf/Build_WRF/WRFDA-4.6.1/main
+/home/wrf/Build_WRF/WRFDA-4.6.1/phys
+/home/wrf/Build_WRF/WRFDA-4.6.1/run
+/home/wrf/Build_WRF/WRFDA-4.6.1/share
+/home/wrf/Build_WRF/WRFDA-4.6.1/test
+/home/wrf/Build_WRF/WRFDA-4.6.1/tools
+/home/wrf/Build_WRF/WRFDA-4.6.1/var
+/home/wrf/Build_WRF/WRFDA-4.6.1/wrftladj
+/home/wrf/Build_WRF/genbe
+$ cd '/home/wrf/BuildWRF' && du -sh --apparent-size * 2>/dev/null | sort -k2
+15M	Jualan
+370K	Modul_CAMx_Chem.pdf
+19K	Modul_CAMx_Chem.tex
+17K	PANDUAN_RUN.txt
+4.4K	README.md
+135K	Variasi_Namelist
+129M	WRF-ALL
+67M	WRF-CAMx
+1.5M	WRF-Chem-upgrade
+782K	WRF-Hydro-olah
+19K	WRF-Install-Script-WRF4.8.1_Install.tar.gz
+126M	WRFDA
+5.6K	bootstrap_publik
+1.8M	kondisi_vm
+4.3K	make_kits.ps1
+6.1K	make_toServer.ps1
+297K	ss.png
+$ find '/home/wrf/BuildWRF' -maxdepth 2 -type d -not -path '*/.git*' | sort | head -200
+/home/wrf/BuildWRF
+/home/wrf/BuildWRF/.claude
+/home/wrf/BuildWRF/.claude/memory
+/home/wrf/BuildWRF/.claude/memory_virtual_machine
+/home/wrf/BuildWRF/.claude/transkrip
+/home/wrf/BuildWRF/Jualan
+/home/wrf/BuildWRF/Jualan/01-WRF-ARW
+/home/wrf/BuildWRF/Jualan/02-WRFDA
+/home/wrf/BuildWRF/Jualan/05-WRF-CAMx
+/home/wrf/BuildWRF/Jualan/_common
+/home/wrf/BuildWRF/Variasi_Namelist
+/home/wrf/BuildWRF/Variasi_Namelist/1_pulau_kalimantan
+/home/wrf/BuildWRF/Variasi_Namelist/2_provinsi_kalteng
+/home/wrf/BuildWRF/Variasi_Namelist/3_kota_palangkaraya
+/home/wrf/BuildWRF/Variasi_Namelist/4_banjir_jakarta
+/home/wrf/BuildWRF/Variasi_Namelist/_dasar
+/home/wrf/BuildWRF/Variasi_Namelist/_dasar_hydro
+/home/wrf/BuildWRF/WRF-ALL
+/home/wrf/BuildWRF/WRF-ALL/DATA_skel
+/home/wrf/BuildWRF/WRF-ALL/camx_run
+/home/wrf/BuildWRF/WRF-ALL/camx_tarballs
+/home/wrf/BuildWRF/WRF-ALL/data
+/home/wrf/BuildWRF/WRF-ALL/docs
+/home/wrf/BuildWRF/WRF-ALL/namelist_templates
+/home/wrf/BuildWRF/WRF-ALL/tools
+/home/wrf/BuildWRF/WRF-CAMx
+/home/wrf/BuildWRF/WRF-CAMx/Modul Bersih
+/home/wrf/BuildWRF/WRF-CAMx/Post
+/home/wrf/BuildWRF/WRF-CAMx/fig
+/home/wrf/BuildWRF/WRF-Chem-upgrade
+/home/wrf/BuildWRF/WRF-Chem-upgrade/data_peta
+/home/wrf/BuildWRF/WRF-Chem-upgrade/font
+/home/wrf/BuildWRF/WRF-Chem-upgrade/uji_kalimantan_2026
+/home/wrf/BuildWRF/WRF-Hydro-olah
+/home/wrf/BuildWRF/WRF-Hydro-olah/data_peta
+/home/wrf/BuildWRF/WRFDA
+/home/wrf/BuildWRF/WRFDA/BATAS PROVINSI DESEMBER 2019 DUKCAPIL
+/home/wrf/BuildWRF/WRFDA/New folder
+/home/wrf/BuildWRF/WRFDA/_docx_extract
+/home/wrf/BuildWRF/WRFDA/namelist_aktif
+/home/wrf/BuildWRF/WRFDA/namelist_senyar
+/home/wrf/BuildWRF/bootstrap_publik
+/home/wrf/BuildWRF/kondisi_vm
+/home/wrf/BuildWRF/kondisi_vm/Build_WRF
+/home/wrf/BuildWRF/kondisi_vm/CAMx
+/home/wrf/BuildWRF/kondisi_vm/DATA
+$ cd '/home/wrf/DATA' && du -sh --apparent-size * 2>/dev/null | sort -k2
+6.7G	EDGAR2022_MOZART
+189	OMI
+1.7K	README.txt
+14K	WACCM
+87M	dem
+2.9G	edgar_2022
+25M	era5
+2.7K	finn
+193	genbe_fc
+512	genbe_gfs
+23G	gfs
+800M	imerg
+23G	megan
+3.4G	obs
+15K	unduh_data_wrf.sh
+15K	unduh_data_wrf.sh.lama
+161K	unduh_gfs_12jan.log
+$ find '/home/wrf/DATA' -maxdepth 2 -type d -not -path '*/.git*' | sort | head -200
+/home/wrf/DATA
+/home/wrf/DATA/EDGAR2022_MOZART
+/home/wrf/DATA/OMI
+/home/wrf/DATA/WACCM
+/home/wrf/DATA/dem
+/home/wrf/DATA/dem/tiles
+/home/wrf/DATA/edgar_2022
+/home/wrf/DATA/edgar_2022/BC
+/home/wrf/DATA/edgar_2022/CO
+/home/wrf/DATA/edgar_2022/NH3
+/home/wrf/DATA/edgar_2022/NMVOC
+/home/wrf/DATA/edgar_2022/NOx
+/home/wrf/DATA/edgar_2022/OC
+/home/wrf/DATA/edgar_2022/PM10
+/home/wrf/DATA/edgar_2022/PM2.5
+/home/wrf/DATA/edgar_2022/SO2
+/home/wrf/DATA/era5
+/home/wrf/DATA/era5/kotak_105.5_108_-7.75_-5.25
+/home/wrf/DATA/finn
+/home/wrf/DATA/genbe_fc
+/home/wrf/DATA/genbe_gfs
+/home/wrf/DATA/gfs
+/home/wrf/DATA/imerg
+/home/wrf/DATA/imerg/kotak_105.65_107.95_-7.55_-5.25
+/home/wrf/DATA/megan
+/home/wrf/DATA/obs
+/home/wrf/DATA/obs/surface
+/home/wrf/DATA/obs/upper
+$ cd '/home/wrf/CAMx' && du -sh --apparent-size * 2>/dev/null | sort -k2
+63	data
+4.4M	modul
+0	run
+44M	src
+5.7M	tarballs
+$ find '/home/wrf/CAMx' -maxdepth 2 -type d -not -path '*/.git*' | sort | head -200
+/home/wrf/CAMx
+/home/wrf/CAMx/data
+/home/wrf/CAMx/data/wrfout
+/home/wrf/CAMx/modul
+/home/wrf/CAMx/run
+/home/wrf/CAMx/run/emiss
+/home/wrf/CAMx/run/icbc
+/home/wrf/CAMx/run/met
+/home/wrf/CAMx/run/o3col
+/home/wrf/CAMx/run/outputs
+/home/wrf/CAMx/run/photo
+/home/wrf/CAMx/src
+/home/wrf/CAMx/src/mozart2camx_v4.2
+/home/wrf/CAMx/src/ozcol_data
+/home/wrf/CAMx/src/src.v7.32
+/home/wrf/CAMx/src/src_v3.1
+/home/wrf/CAMx/src/tuv4.8.camx7.30
+/home/wrf/CAMx/src/v7.32.specific.inputs
+/home/wrf/CAMx/src/wrfcamx_v5.2
+/home/wrf/CAMx/tarballs
+
+===== EXECUTABLE =====
+$ find '/home/wrf/Build_WRF' '/home/wrf/CAMx' -maxdepth 6 -type f -executable \( -name '*.exe' -o -name anthro_emis -o -name megan_bio_emiss -o -name fire_emis -o -name mozbc -o -name exo_coldens -o -name wesely -o -name 'CAMx*' \) -printf '%TY-%Tm-%Td %TH:%TM  %10s  %p\n' 2>/dev/null | sort -k3
+2026-12-28 08:38         201  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/wrf.exe
+2026-12-29 09:04         231  /home/wrf/Build_WRF/WRF-Hydro-5.3.0-offline/trunk/NDHMS/Run/wrf_hydro.exe
+2025-08-01 07:00        6273  /home/wrf/Build_WRF/WRF-CAMx/src/v7.32.specific.inputs/runfiles/CAMx_v7.32.36.12.20160610-11.noMPI.job
+2025-08-01 07:00        6273  /home/wrf/CAMx/src/v7.32.specific.inputs/runfiles/CAMx_v7.32.36.12.20160610-11.noMPI.job
+2025-08-01 07:00        6451  /home/wrf/Build_WRF/WRF-CAMx/src/v7.32.specific.inputs/runfiles/CAMx_v7.32.36.12.20160610-11.MPICH3.job
+2025-08-01 07:00        6451  /home/wrf/CAMx/src/v7.32.specific.inputs/runfiles/CAMx_v7.32.36.12.20160610-11.MPICH3.job
+2026-12-23 06:54       16112  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/tools/fortran_2003_iso_c_test.exe
+2026-12-23 07:27       16112  /home/wrf/Build_WRF/WRF-4.6.1-ARW/tools/fortran_2003_iso_c_test.exe
+2026-12-23 08:14       16112  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/tools/fortran_2003_iso_c_test.exe
+2026-12-28 06:28       16112  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/tools/fortran_2003_iso_c_test.exe
+2026-12-23 07:47       16112  /home/wrf/Build_WRF/WRFDA-4.6.1/tools/fortran_2003_iso_c_test.exe
+2026-12-23 06:54       16304  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/tools/nc4_test.exe
+2026-12-23 07:27       16304  /home/wrf/Build_WRF/WRF-4.6.1-ARW/tools/nc4_test.exe
+2026-12-23 08:14       16304  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/tools/nc4_test.exe
+2026-12-28 06:28       16304  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/tools/nc4_test.exe
+2026-12-23 07:47       16304  /home/wrf/Build_WRF/WRFDA-4.6.1/tools/nc4_test.exe
+2026-12-23 06:54       16448  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/tools/fortran_2008_gamma_test.exe
+2026-12-23 07:27       16448  /home/wrf/Build_WRF/WRF-4.6.1-ARW/tools/fortran_2008_gamma_test.exe
+2026-12-23 08:14       16448  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/tools/fortran_2008_gamma_test.exe
+2026-12-28 06:28       16448  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/tools/fortran_2008_gamma_test.exe
+2026-12-23 07:47       16448  /home/wrf/Build_WRF/WRFDA-4.6.1/tools/fortran_2008_gamma_test.exe
+2026-12-23 06:54       16456  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/tools/fortran_2003_flush_test.exe
+2026-12-23 07:27       16456  /home/wrf/Build_WRF/WRF-4.6.1-ARW/tools/fortran_2003_flush_test.exe
+2026-12-23 08:14       16456  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/tools/fortran_2003_flush_test.exe
+2026-12-28 06:28       16456  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/tools/fortran_2003_flush_test.exe
+2026-12-23 07:47       16456  /home/wrf/Build_WRF/WRFDA-4.6.1/tools/fortran_2003_flush_test.exe
+2026-12-23 06:54       17160  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/tools/fortran_2003_ieee_test.exe
+2026-12-23 07:27       17160  /home/wrf/Build_WRF/WRF-4.6.1-ARW/tools/fortran_2003_ieee_test.exe
+2026-12-23 08:14       17160  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/tools/fortran_2003_ieee_test.exe
+2026-12-28 06:28       17160  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/tools/fortran_2003_ieee_test.exe
+2026-12-23 07:47       17160  /home/wrf/Build_WRF/WRFDA-4.6.1/tools/fortran_2003_ieee_test.exe
+2026-12-23 06:55       21976  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/tools/standard.exe
+2026-12-23 07:28       21976  /home/wrf/Build_WRF/WRF-4.6.1-ARW/tools/standard.exe
+2026-12-28 06:28       21976  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/tools/standard.exe
+2026-12-23 08:16       21984  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/tools/standard.exe
+2026-12-23 07:47       21984  /home/wrf/Build_WRF/WRFDA-4.6.1/tools/standard.exe
+2026-12-23 07:48       29904  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_advance_time.exe
+2026-12-23 07:48       43240  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_bias_sele.exe
+2026-12-23 07:48       55760  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_bias_verif.exe
+2026-12-23 07:14       56880  /home/wrf/Build_WRF/WPS-4.6.0-old/util/src/rd_intermediate.exe
+2026-12-23 07:47       56880  /home/wrf/Build_WRF/WPS-4.6.0/util/src/rd_intermediate.exe
+2026-12-23 07:14       61368  /home/wrf/Build_WRF/WPS-4.6.0-old/util/src/int2nc.exe
+2026-12-23 07:47       61368  /home/wrf/Build_WRF/WPS-4.6.0/util/src/int2nc.exe
+2026-12-23 09:22       63376  /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/wes_coldens/wesely
+2026-12-23 07:14       69888  /home/wrf/Build_WRF/WPS-4.6.0-old/util/src/mod_levs.exe
+2026-12-23 07:47       69888  /home/wrf/Build_WRF/WPS-4.6.0/util/src/mod_levs.exe
+2026-12-23 09:22       73432  /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/wes_coldens/exo_coldens
+2026-12-23 07:49       84384  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_verif_obs.exe
+2026-12-23 07:48      101096  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_bias_scan.exe
+2026-12-23 07:14      104320  /home/wrf/Build_WRF/WPS-4.6.0-old/util/src/avg_tsfc.exe
+2026-12-23 07:47      104320  /home/wrf/Build_WRF/WPS-4.6.0/util/src/avg_tsfc.exe
+2026-12-23 07:14      108424  /home/wrf/Build_WRF/WPS-4.6.0-old/util/src/height_ukmo.exe
+2026-12-23 07:47      108424  /home/wrf/Build_WRF/WPS-4.6.0/util/src/height_ukmo.exe
+2026-12-23 07:49      113792  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_bias_airmass.exe
+2026-12-23 07:14      133896  /home/wrf/Build_WRF/WPS-4.6.0-old/util/src/calc_ecmwf_p.exe
+2026-12-23 07:47      133896  /home/wrf/Build_WRF/WPS-4.6.0/util/src/calc_ecmwf_p.exe
+2026-12-23 07:14      136016  /home/wrf/Build_WRF/WPS-4.6.0-old/ungrib/src/g1print.exe
+2026-12-23 07:47      136016  /home/wrf/Build_WRF/WPS-4.6.0/ungrib/src/g1print.exe
+2026-12-23 07:49      139352  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_update_bc_ad.exe
+2026-12-23 07:48      146008  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_tune_obs_desroziers.exe
+2026-12-23 07:48      146016  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_rad_diags.exe
+2026-12-23 07:49      172016  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_update_bc.exe
+2026-12-23 07:49      181368  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_tune_obs_hollingsworth2.exe
+2026-12-23 07:49      199448  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage2_gsi.exe
+2026-12-23 09:22      239704  /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/mozbc/mozbc
+2026-12-23 09:22      245640  /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/megan_bio_emiss/megan_bio_emiss
+2026-12-23 07:49      258616  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_verif_grid.exe
+2026-12-23 08:00      286488  /home/wrf/Build_WRF/ARWpost/src/ARWpost.exe
+2026-12-23 07:49      288256  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_tune_obs_hollingsworth1.exe
+2026-12-23 09:22      389424  /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/anthro_emiss/src/anthro_emis
+2026-12-23 06:55      488272  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/external/io_grib1/WGRIB/wgrib.exe
+2026-12-23 07:27      488272  /home/wrf/Build_WRF/WRF-4.6.1-ARW/external/io_grib1/WGRIB/wgrib.exe
+2026-12-23 08:16      488272  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/external/io_grib1/WGRIB/wgrib.exe
+2026-12-28 06:28      488272  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/external/io_grib1/WGRIB/wgrib.exe
+2026-12-23 07:47      488272  /home/wrf/Build_WRF/WRFDA-4.6.1/external/io_grib1/WGRIB/wgrib.exe
+2026-12-23 07:14      704960  /home/wrf/Build_WRF/WPS-4.6.0-old/ungrib/src/g2print.exe
+2026-12-23 07:47      704960  /home/wrf/Build_WRF/WPS-4.6.0/ungrib/src/g2print.exe
+2026-12-23 16:13      709864  /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/fire_emis
+2026-12-23 07:49      827104  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_diags.exe
+2026-12-23 07:49      835296  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_cov2d.exe
+2026-12-23 07:49      835296  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_cov3d.exe
+2026-12-23 07:49      835304  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage4_global.exe
+2026-12-23 07:49      835384  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_vertloc.exe
+2026-12-23 07:49      843488  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_hist.exe
+2026-12-23 07:49      843616  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_ensmean.exe
+2026-12-23 07:49      843672  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_diags_read.exe
+2026-12-23 07:49      847584  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage2a.exe
+2026-12-23 07:49      847752  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_addmean.exe
+2026-12-23 07:49      847816  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_cov2d3d_contrib.exe
+2026-12-23 07:49      847816  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_cov3d2d_contrib.exe
+2026-12-23 07:49      847824  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_cov3d3d_bin3d_contrib.exe
+2026-12-23 07:49      851912  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_cov3d3d_contrib.exe
+2026-12-23 07:49      859872  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage2.exe
+2026-12-23 07:49      859872  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage3.exe
+2026-12-23 07:49      859912  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_ensrf.exe
+2026-12-23 07:49      872376  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage4_regional.exe
+2026-12-23 07:49      876264  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage1_1dvar.exe
+2026-12-23 07:49      884688  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage1_gsi.exe
+2026-12-23 07:49      888544  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage1.exe
+2026-12-23 07:49      888680  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage2_1dvar.exe
+2026-12-23 07:49      901232  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_etkf.exe
+2026-12-23 07:49      917208  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_ep1.exe
+2026-12-23 07:49      958960  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage0_gsi.exe
+2026-12-23 07:49      975048  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_stage0_wrf.exe
+2026-12-23 07:49      987024  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_mbe_stage2.exe
+2026-12-23 07:14      989880  /home/wrf/Build_WRF/WPS-4.6.0-old/geogrid/src/geogrid.exe
+2026-12-23 07:47      989880  /home/wrf/Build_WRF/WPS-4.6.0/geogrid/src/geogrid.exe
+2026-12-23 07:49      991080  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/gen_be_ep2.exe
+2026-12-23 07:14     1019920  /home/wrf/Build_WRF/WPS-4.6.0-old/ungrib/src/ungrib.exe
+2026-12-23 07:47     1019920  /home/wrf/Build_WRF/WPS-4.6.0/ungrib/src/ungrib.exe
+2026-12-23 07:14     1074584  /home/wrf/Build_WRF/WPS-4.6.0-old/metgrid/src/metgrid.exe
+2026-12-23 07:47     1074584  /home/wrf/Build_WRF/WPS-4.6.0/metgrid/src/metgrid.exe
+2026-12-23 07:57     1108832  /home/wrf/Build_WRF/WRFDA-4.6.1/var/obsproc/src/obsproc.exe
+2026-12-23 09:22     1839937  /home/wrf/CAMx/tarballs/CAMx_v7.32.src.250801.tgz
+2026-12-29 09:04     4356960  /home/wrf/Build_WRF/WRF-Hydro-5.3.0-offline/trunk/NDHMS/Run/wrf_hydro_NoahMP.exe
+2026-12-23 08:02     4566848  /home/wrf/Build_WRF/WRF-CAMx/src/src.v7.32/CAMx.v7.32.noMPI.NCF4.gfortran
+2026-12-23 08:02     4566848  /home/wrf/CAMx/src/src.v7.32/CAMx.v7.32.noMPI.NCF4.gfortran
+2026-12-23 07:57    21991584  /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_wrfvar.exe
+2026-12-28 06:43    38245576  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/main/tc.exe
+2026-12-23 07:14    38245648  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/main/tc.exe
+2026-12-23 07:47    38245648  /home/wrf/Build_WRF/WRF-4.6.1-ARW/main/tc.exe
+2026-12-28 06:43    39105560  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/main/real.exe
+2026-12-23 07:14    39105632  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/main/real.exe
+2026-12-23 07:47    39105632  /home/wrf/Build_WRF/WRF-4.6.1-ARW/main/real.exe
+2026-12-28 06:43    42672784  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/main/ndown.exe
+2026-12-23 07:14    42676952  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/main/ndown.exe
+2026-12-23 07:47    42676952  /home/wrf/Build_WRF/WRF-4.6.1-ARW/main/ndown.exe
+2026-12-23 07:13    53433280  /home/wrf/Build_WRF/WRF-4.6.1-ARW-old/main/wrf.exe
+2026-12-23 07:45    53433280  /home/wrf/Build_WRF/WRF-4.6.1-ARW/main/wrf.exe
+2026-12-28 06:41    56849416  /home/wrf/Build_WRF/WRF-4.6.1-Hydro/main/wrf.exe
+2026-12-23 17:28    60022848  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/main/tc.exe
+2026-12-23 17:28    66234512  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/main/ndown.exe
+2026-12-23 17:28    66398600  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/main/real.exe
+2026-12-23 17:28    88722312  /home/wrf/Build_WRF/WRF-4.6.1-CHEM/main/wrf.exe
+
+===== LINK_PENTING =====
+$ ls -l '/home/wrf/Build_WRF/WRFDA-4.6.1/var/run/be.dat' '/home/wrf/Build_WRF/WRFDA-4.6.1/var/run/LANDUSE.TBL' '/home/wrf/Build_WRF/WRFDA-4.6.1/var/run/da_wrfvar.exe' 2>&1
+lrwxrwxrwx 1 wrf wrf 47 Dec 23 09:22 /home/wrf/Build_WRF/WRFDA-4.6.1/var/run/LANDUSE.TBL -> /home/wrf/Build_WRF/WRFDA-4.6.1/run/LANDUSE.TBL
+lrwxrwxrwx 1 wrf wrf 10 Dec 28 08:38 /home/wrf/Build_WRF/WRFDA-4.6.1/var/run/be.dat -> be.dat.cv3
+lrwxrwxrwx 1 wrf wrf 55 Dec 23 09:22 /home/wrf/Build_WRF/WRFDA-4.6.1/var/run/da_wrfvar.exe -> /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_wrfvar.exe
+$ ls -l '/home/wrf/Build_WRF/WPS-4.6.0/Vtable' '/home/wrf/Build_WRF/WPS-4.6.0/geogrid/GEOGRID.TBL' '/home/wrf/Build_WRF/WPS-4.6.0/metgrid/METGRID.TBL' 2>&1
+lrwxrwxrwx 1 wrf wrf 33 Dec 28 07:26 /home/wrf/Build_WRF/WPS-4.6.0/Vtable -> ungrib/Variable_Tables/Vtable.GFS
+lrwxrwxrwx 1 wrf wrf 15 Jun 12  2024 /home/wrf/Build_WRF/WPS-4.6.0/geogrid/GEOGRID.TBL -> GEOGRID.TBL.ARW
+lrwxrwxrwx 1 wrf wrf 15 Jun 12  2024 /home/wrf/Build_WRF/WPS-4.6.0/metgrid/METGRID.TBL -> METGRID.TBL.ARW
+$ cd '/home/wrf/Build_WRF/WRF-4.6.1-CHEM/run' && find . -maxdepth 1 -type l -printf '%f -> %l\n' | grep -Ev '\.TBL|_DATA|\.formatted|\.dat$' | sort
+CAMtr_volume_mixing_ratio -> CAMtr_volume_mixing_ratio.SSP245
+exo_coldens_d01 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/wes_coldens/exo_coldens_d01
+exo_coldens_d02 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/wes_coldens/exo_coldens_d02
+met_em.d01.2026-09-17_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-17_00:00:00.nc
+met_em.d01.2026-09-17_03:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-17_03:00:00.nc
+met_em.d01.2026-09-17_06:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-17_06:00:00.nc
+met_em.d01.2026-09-17_09:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-17_09:00:00.nc
+met_em.d01.2026-09-17_12:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-17_12:00:00.nc
+met_em.d01.2026-09-17_15:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-17_15:00:00.nc
+met_em.d01.2026-09-17_18:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-17_18:00:00.nc
+met_em.d01.2026-09-17_21:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-17_21:00:00.nc
+met_em.d01.2026-09-18_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-18_00:00:00.nc
+met_em.d01.2026-09-18_03:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-18_03:00:00.nc
+met_em.d01.2026-09-18_06:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-18_06:00:00.nc
+met_em.d01.2026-09-18_09:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-18_09:00:00.nc
+met_em.d01.2026-09-18_12:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-18_12:00:00.nc
+met_em.d01.2026-09-18_15:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-18_15:00:00.nc
+met_em.d01.2026-09-18_18:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-18_18:00:00.nc
+met_em.d01.2026-09-18_21:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-18_21:00:00.nc
+met_em.d01.2026-09-19_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-19_00:00:00.nc
+met_em.d01.2026-09-19_03:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-19_03:00:00.nc
+met_em.d01.2026-09-19_06:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-19_06:00:00.nc
+met_em.d01.2026-09-19_09:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-19_09:00:00.nc
+met_em.d01.2026-09-19_12:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-19_12:00:00.nc
+met_em.d01.2026-09-19_15:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-19_15:00:00.nc
+met_em.d01.2026-09-19_18:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-19_18:00:00.nc
+met_em.d01.2026-09-19_21:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-19_21:00:00.nc
+met_em.d01.2026-09-20_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-20_00:00:00.nc
+met_em.d01.2026-09-20_03:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-20_03:00:00.nc
+met_em.d01.2026-09-20_06:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-20_06:00:00.nc
+met_em.d01.2026-09-20_09:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-20_09:00:00.nc
+met_em.d01.2026-09-20_12:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-20_12:00:00.nc
+met_em.d01.2026-09-20_15:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-20_15:00:00.nc
+met_em.d01.2026-09-20_18:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-20_18:00:00.nc
+met_em.d01.2026-09-20_21:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-20_21:00:00.nc
+met_em.d01.2026-09-21_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-21_00:00:00.nc
+met_em.d01.2026-09-21_03:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-21_03:00:00.nc
+met_em.d01.2026-09-21_06:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-21_06:00:00.nc
+met_em.d01.2026-09-21_09:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-21_09:00:00.nc
+met_em.d01.2026-09-21_12:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-21_12:00:00.nc
+met_em.d01.2026-09-21_15:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-21_15:00:00.nc
+met_em.d01.2026-09-21_18:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-21_18:00:00.nc
+met_em.d01.2026-09-21_21:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-21_21:00:00.nc
+met_em.d01.2026-09-22_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d01.2026-09-22_00:00:00.nc
+met_em.d02.2026-09-17_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-17_00:00:00.nc
+met_em.d02.2026-09-17_03:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-17_03:00:00.nc
+met_em.d02.2026-09-17_06:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-17_06:00:00.nc
+met_em.d02.2026-09-17_09:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-17_09:00:00.nc
+met_em.d02.2026-09-17_12:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-17_12:00:00.nc
+met_em.d02.2026-09-17_15:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-17_15:00:00.nc
+met_em.d02.2026-09-17_18:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-17_18:00:00.nc
+met_em.d02.2026-09-17_21:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-17_21:00:00.nc
+met_em.d02.2026-09-18_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-18_00:00:00.nc
+met_em.d02.2026-09-18_03:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-18_03:00:00.nc
+met_em.d02.2026-09-18_06:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-18_06:00:00.nc
+met_em.d02.2026-09-18_09:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-18_09:00:00.nc
+met_em.d02.2026-09-18_12:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-18_12:00:00.nc
+met_em.d02.2026-09-18_15:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-18_15:00:00.nc
+met_em.d02.2026-09-18_18:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-18_18:00:00.nc
+met_em.d02.2026-09-18_21:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-18_21:00:00.nc
+met_em.d02.2026-09-19_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-19_00:00:00.nc
+met_em.d02.2026-09-19_03:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-19_03:00:00.nc
+met_em.d02.2026-09-19_06:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-19_06:00:00.nc
+met_em.d02.2026-09-19_09:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-19_09:00:00.nc
+met_em.d02.2026-09-19_12:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-19_12:00:00.nc
+met_em.d02.2026-09-19_15:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-19_15:00:00.nc
+met_em.d02.2026-09-19_18:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-19_18:00:00.nc
+met_em.d02.2026-09-19_21:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-19_21:00:00.nc
+met_em.d02.2026-09-20_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-20_00:00:00.nc
+met_em.d02.2026-09-20_03:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-20_03:00:00.nc
+met_em.d02.2026-09-20_06:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-20_06:00:00.nc
+met_em.d02.2026-09-20_09:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-20_09:00:00.nc
+met_em.d02.2026-09-20_12:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-20_12:00:00.nc
+met_em.d02.2026-09-20_15:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-20_15:00:00.nc
+met_em.d02.2026-09-20_18:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-20_18:00:00.nc
+met_em.d02.2026-09-20_21:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-20_21:00:00.nc
+met_em.d02.2026-09-21_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-21_00:00:00.nc
+met_em.d02.2026-09-21_03:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-21_03:00:00.nc
+met_em.d02.2026-09-21_06:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-21_06:00:00.nc
+met_em.d02.2026-09-21_09:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-21_09:00:00.nc
+met_em.d02.2026-09-21_12:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-21_12:00:00.nc
+met_em.d02.2026-09-21_15:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-21_15:00:00.nc
+met_em.d02.2026-09-21_18:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-21_18:00:00.nc
+met_em.d02.2026-09-21_21:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-21_21:00:00.nc
+met_em.d02.2026-09-22_00:00:00.nc -> /home/wrf/Build_WRF/WPS-4.6.0/met_em.d02.2026-09-22_00:00:00.nc
+ndown.exe -> ../main/ndown.exe
+real.exe -> ../main/real.exe
+tc.exe -> ../main/tc.exe
+wrf.exe -> ../main/wrf.exe
+wrf_season_wes_usgs_d01.nc -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/wes_coldens/wrf_season_wes_usgs_d01.nc
+wrf_season_wes_usgs_d02.nc -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/wes_coldens/wrf_season_wes_usgs_d02.nc
+wrfbiochemi_d01 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/megan_bio_emiss/wrfbiochemi_d01
+wrfbiochemi_d02 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/megan_bio_emiss/wrfbiochemi_d02
+wrfchemi_00z_d01 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/anthro_emiss/src/wrfchemi_00z_d01
+wrfchemi_00z_d02 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/anthro_emiss/src/wrfchemi_00z_d02
+wrfchemi_12z_d01 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/anthro_emiss/src/wrfchemi_12z_d01
+wrfchemi_12z_d02 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/anthro_emiss/src/wrfchemi_12z_d02
+wrffirechemi_d01_2026-09-17_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_00:00:00
+wrffirechemi_d01_2026-09-17_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_01:00:00
+wrffirechemi_d01_2026-09-17_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_02:00:00
+wrffirechemi_d01_2026-09-17_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_03:00:00
+wrffirechemi_d01_2026-09-17_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_04:00:00
+wrffirechemi_d01_2026-09-17_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_05:00:00
+wrffirechemi_d01_2026-09-17_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_06:00:00
+wrffirechemi_d01_2026-09-17_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_07:00:00
+wrffirechemi_d01_2026-09-17_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_08:00:00
+wrffirechemi_d01_2026-09-17_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_09:00:00
+wrffirechemi_d01_2026-09-17_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_10:00:00
+wrffirechemi_d01_2026-09-17_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_11:00:00
+wrffirechemi_d01_2026-09-17_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_12:00:00
+wrffirechemi_d01_2026-09-17_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_13:00:00
+wrffirechemi_d01_2026-09-17_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_14:00:00
+wrffirechemi_d01_2026-09-17_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_15:00:00
+wrffirechemi_d01_2026-09-17_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_16:00:00
+wrffirechemi_d01_2026-09-17_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_17:00:00
+wrffirechemi_d01_2026-09-17_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_18:00:00
+wrffirechemi_d01_2026-09-17_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_19:00:00
+wrffirechemi_d01_2026-09-17_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_20:00:00
+wrffirechemi_d01_2026-09-17_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_21:00:00
+wrffirechemi_d01_2026-09-17_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_22:00:00
+wrffirechemi_d01_2026-09-17_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-17_23:00:00
+wrffirechemi_d01_2026-09-18_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_00:00:00
+wrffirechemi_d01_2026-09-18_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_01:00:00
+wrffirechemi_d01_2026-09-18_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_02:00:00
+wrffirechemi_d01_2026-09-18_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_03:00:00
+wrffirechemi_d01_2026-09-18_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_04:00:00
+wrffirechemi_d01_2026-09-18_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_05:00:00
+wrffirechemi_d01_2026-09-18_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_06:00:00
+wrffirechemi_d01_2026-09-18_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_07:00:00
+wrffirechemi_d01_2026-09-18_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_08:00:00
+wrffirechemi_d01_2026-09-18_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_09:00:00
+wrffirechemi_d01_2026-09-18_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_10:00:00
+wrffirechemi_d01_2026-09-18_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_11:00:00
+wrffirechemi_d01_2026-09-18_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_12:00:00
+wrffirechemi_d01_2026-09-18_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_13:00:00
+wrffirechemi_d01_2026-09-18_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_14:00:00
+wrffirechemi_d01_2026-09-18_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_15:00:00
+wrffirechemi_d01_2026-09-18_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_16:00:00
+wrffirechemi_d01_2026-09-18_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_17:00:00
+wrffirechemi_d01_2026-09-18_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_18:00:00
+wrffirechemi_d01_2026-09-18_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_19:00:00
+wrffirechemi_d01_2026-09-18_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_20:00:00
+wrffirechemi_d01_2026-09-18_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_21:00:00
+wrffirechemi_d01_2026-09-18_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_22:00:00
+wrffirechemi_d01_2026-09-18_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-18_23:00:00
+wrffirechemi_d01_2026-09-19_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_00:00:00
+wrffirechemi_d01_2026-09-19_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_01:00:00
+wrffirechemi_d01_2026-09-19_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_02:00:00
+wrffirechemi_d01_2026-09-19_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_03:00:00
+wrffirechemi_d01_2026-09-19_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_04:00:00
+wrffirechemi_d01_2026-09-19_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_05:00:00
+wrffirechemi_d01_2026-09-19_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_06:00:00
+wrffirechemi_d01_2026-09-19_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_07:00:00
+wrffirechemi_d01_2026-09-19_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_08:00:00
+wrffirechemi_d01_2026-09-19_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_09:00:00
+wrffirechemi_d01_2026-09-19_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_10:00:00
+wrffirechemi_d01_2026-09-19_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_11:00:00
+wrffirechemi_d01_2026-09-19_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_12:00:00
+wrffirechemi_d01_2026-09-19_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_13:00:00
+wrffirechemi_d01_2026-09-19_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_14:00:00
+wrffirechemi_d01_2026-09-19_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_15:00:00
+wrffirechemi_d01_2026-09-19_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_16:00:00
+wrffirechemi_d01_2026-09-19_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_17:00:00
+wrffirechemi_d01_2026-09-19_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_18:00:00
+wrffirechemi_d01_2026-09-19_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_19:00:00
+wrffirechemi_d01_2026-09-19_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_20:00:00
+wrffirechemi_d01_2026-09-19_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_21:00:00
+wrffirechemi_d01_2026-09-19_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_22:00:00
+wrffirechemi_d01_2026-09-19_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-19_23:00:00
+wrffirechemi_d01_2026-09-20_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_00:00:00
+wrffirechemi_d01_2026-09-20_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_01:00:00
+wrffirechemi_d01_2026-09-20_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_02:00:00
+wrffirechemi_d01_2026-09-20_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_03:00:00
+wrffirechemi_d01_2026-09-20_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_04:00:00
+wrffirechemi_d01_2026-09-20_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_05:00:00
+wrffirechemi_d01_2026-09-20_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_06:00:00
+wrffirechemi_d01_2026-09-20_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_07:00:00
+wrffirechemi_d01_2026-09-20_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_08:00:00
+wrffirechemi_d01_2026-09-20_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_09:00:00
+wrffirechemi_d01_2026-09-20_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_10:00:00
+wrffirechemi_d01_2026-09-20_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_11:00:00
+wrffirechemi_d01_2026-09-20_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_12:00:00
+wrffirechemi_d01_2026-09-20_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_13:00:00
+wrffirechemi_d01_2026-09-20_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_14:00:00
+wrffirechemi_d01_2026-09-20_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_15:00:00
+wrffirechemi_d01_2026-09-20_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_16:00:00
+wrffirechemi_d01_2026-09-20_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_17:00:00
+wrffirechemi_d01_2026-09-20_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_18:00:00
+wrffirechemi_d01_2026-09-20_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_19:00:00
+wrffirechemi_d01_2026-09-20_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_20:00:00
+wrffirechemi_d01_2026-09-20_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_21:00:00
+wrffirechemi_d01_2026-09-20_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_22:00:00
+wrffirechemi_d01_2026-09-20_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-20_23:00:00
+wrffirechemi_d01_2026-09-21_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_00:00:00
+wrffirechemi_d01_2026-09-21_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_01:00:00
+wrffirechemi_d01_2026-09-21_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_02:00:00
+wrffirechemi_d01_2026-09-21_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_03:00:00
+wrffirechemi_d01_2026-09-21_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_04:00:00
+wrffirechemi_d01_2026-09-21_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_05:00:00
+wrffirechemi_d01_2026-09-21_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_06:00:00
+wrffirechemi_d01_2026-09-21_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_07:00:00
+wrffirechemi_d01_2026-09-21_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_08:00:00
+wrffirechemi_d01_2026-09-21_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_09:00:00
+wrffirechemi_d01_2026-09-21_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_10:00:00
+wrffirechemi_d01_2026-09-21_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_11:00:00
+wrffirechemi_d01_2026-09-21_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_12:00:00
+wrffirechemi_d01_2026-09-21_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_13:00:00
+wrffirechemi_d01_2026-09-21_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_14:00:00
+wrffirechemi_d01_2026-09-21_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_15:00:00
+wrffirechemi_d01_2026-09-21_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_16:00:00
+wrffirechemi_d01_2026-09-21_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_17:00:00
+wrffirechemi_d01_2026-09-21_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_18:00:00
+wrffirechemi_d01_2026-09-21_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_19:00:00
+wrffirechemi_d01_2026-09-21_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_20:00:00
+wrffirechemi_d01_2026-09-21_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_21:00:00
+wrffirechemi_d01_2026-09-21_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_22:00:00
+wrffirechemi_d01_2026-09-21_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-21_23:00:00
+wrffirechemi_d01_2026-09-22_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_00:00:00
+wrffirechemi_d01_2026-09-22_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_01:00:00
+wrffirechemi_d01_2026-09-22_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_02:00:00
+wrffirechemi_d01_2026-09-22_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_03:00:00
+wrffirechemi_d01_2026-09-22_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_04:00:00
+wrffirechemi_d01_2026-09-22_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_05:00:00
+wrffirechemi_d01_2026-09-22_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_06:00:00
+wrffirechemi_d01_2026-09-22_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_07:00:00
+wrffirechemi_d01_2026-09-22_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_08:00:00
+wrffirechemi_d01_2026-09-22_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_09:00:00
+wrffirechemi_d01_2026-09-22_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_10:00:00
+wrffirechemi_d01_2026-09-22_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_11:00:00
+wrffirechemi_d01_2026-09-22_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_12:00:00
+wrffirechemi_d01_2026-09-22_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_13:00:00
+wrffirechemi_d01_2026-09-22_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_14:00:00
+wrffirechemi_d01_2026-09-22_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_15:00:00
+wrffirechemi_d01_2026-09-22_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_16:00:00
+wrffirechemi_d01_2026-09-22_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_17:00:00
+wrffirechemi_d01_2026-09-22_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_18:00:00
+wrffirechemi_d01_2026-09-22_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_19:00:00
+wrffirechemi_d01_2026-09-22_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_20:00:00
+wrffirechemi_d01_2026-09-22_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_21:00:00
+wrffirechemi_d01_2026-09-22_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_22:00:00
+wrffirechemi_d01_2026-09-22_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d01_2026-09-22_23:00:00
+wrffirechemi_d02_2026-09-17_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_00:00:00
+wrffirechemi_d02_2026-09-17_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_01:00:00
+wrffirechemi_d02_2026-09-17_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_02:00:00
+wrffirechemi_d02_2026-09-17_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_03:00:00
+wrffirechemi_d02_2026-09-17_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_04:00:00
+wrffirechemi_d02_2026-09-17_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_05:00:00
+wrffirechemi_d02_2026-09-17_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_06:00:00
+wrffirechemi_d02_2026-09-17_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_07:00:00
+wrffirechemi_d02_2026-09-17_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_08:00:00
+wrffirechemi_d02_2026-09-17_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_09:00:00
+wrffirechemi_d02_2026-09-17_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_10:00:00
+wrffirechemi_d02_2026-09-17_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_11:00:00
+wrffirechemi_d02_2026-09-17_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_12:00:00
+wrffirechemi_d02_2026-09-17_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_13:00:00
+wrffirechemi_d02_2026-09-17_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_14:00:00
+wrffirechemi_d02_2026-09-17_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_15:00:00
+wrffirechemi_d02_2026-09-17_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_16:00:00
+wrffirechemi_d02_2026-09-17_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_17:00:00
+wrffirechemi_d02_2026-09-17_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_18:00:00
+wrffirechemi_d02_2026-09-17_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_19:00:00
+wrffirechemi_d02_2026-09-17_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_20:00:00
+wrffirechemi_d02_2026-09-17_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_21:00:00
+wrffirechemi_d02_2026-09-17_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_22:00:00
+wrffirechemi_d02_2026-09-17_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-17_23:00:00
+wrffirechemi_d02_2026-09-18_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_00:00:00
+wrffirechemi_d02_2026-09-18_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_01:00:00
+wrffirechemi_d02_2026-09-18_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_02:00:00
+wrffirechemi_d02_2026-09-18_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_03:00:00
+wrffirechemi_d02_2026-09-18_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_04:00:00
+wrffirechemi_d02_2026-09-18_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_05:00:00
+wrffirechemi_d02_2026-09-18_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_06:00:00
+wrffirechemi_d02_2026-09-18_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_07:00:00
+wrffirechemi_d02_2026-09-18_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_08:00:00
+wrffirechemi_d02_2026-09-18_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_09:00:00
+wrffirechemi_d02_2026-09-18_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_10:00:00
+wrffirechemi_d02_2026-09-18_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_11:00:00
+wrffirechemi_d02_2026-09-18_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_12:00:00
+wrffirechemi_d02_2026-09-18_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_13:00:00
+wrffirechemi_d02_2026-09-18_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_14:00:00
+wrffirechemi_d02_2026-09-18_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_15:00:00
+wrffirechemi_d02_2026-09-18_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_16:00:00
+wrffirechemi_d02_2026-09-18_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_17:00:00
+wrffirechemi_d02_2026-09-18_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_18:00:00
+wrffirechemi_d02_2026-09-18_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_19:00:00
+wrffirechemi_d02_2026-09-18_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_20:00:00
+wrffirechemi_d02_2026-09-18_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_21:00:00
+wrffirechemi_d02_2026-09-18_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_22:00:00
+wrffirechemi_d02_2026-09-18_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-18_23:00:00
+wrffirechemi_d02_2026-09-19_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_00:00:00
+wrffirechemi_d02_2026-09-19_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_01:00:00
+wrffirechemi_d02_2026-09-19_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_02:00:00
+wrffirechemi_d02_2026-09-19_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_03:00:00
+wrffirechemi_d02_2026-09-19_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_04:00:00
+wrffirechemi_d02_2026-09-19_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_05:00:00
+wrffirechemi_d02_2026-09-19_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_06:00:00
+wrffirechemi_d02_2026-09-19_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_07:00:00
+wrffirechemi_d02_2026-09-19_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_08:00:00
+wrffirechemi_d02_2026-09-19_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_09:00:00
+wrffirechemi_d02_2026-09-19_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_10:00:00
+wrffirechemi_d02_2026-09-19_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_11:00:00
+wrffirechemi_d02_2026-09-19_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_12:00:00
+wrffirechemi_d02_2026-09-19_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_13:00:00
+wrffirechemi_d02_2026-09-19_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_14:00:00
+wrffirechemi_d02_2026-09-19_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_15:00:00
+wrffirechemi_d02_2026-09-19_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_16:00:00
+wrffirechemi_d02_2026-09-19_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_17:00:00
+wrffirechemi_d02_2026-09-19_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_18:00:00
+wrffirechemi_d02_2026-09-19_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_19:00:00
+wrffirechemi_d02_2026-09-19_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_20:00:00
+wrffirechemi_d02_2026-09-19_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_21:00:00
+wrffirechemi_d02_2026-09-19_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_22:00:00
+wrffirechemi_d02_2026-09-19_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-19_23:00:00
+wrffirechemi_d02_2026-09-20_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_00:00:00
+wrffirechemi_d02_2026-09-20_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_01:00:00
+wrffirechemi_d02_2026-09-20_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_02:00:00
+wrffirechemi_d02_2026-09-20_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_03:00:00
+wrffirechemi_d02_2026-09-20_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_04:00:00
+wrffirechemi_d02_2026-09-20_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_05:00:00
+wrffirechemi_d02_2026-09-20_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_06:00:00
+wrffirechemi_d02_2026-09-20_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_07:00:00
+wrffirechemi_d02_2026-09-20_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_08:00:00
+wrffirechemi_d02_2026-09-20_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_09:00:00
+wrffirechemi_d02_2026-09-20_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_10:00:00
+wrffirechemi_d02_2026-09-20_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_11:00:00
+wrffirechemi_d02_2026-09-20_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_12:00:00
+wrffirechemi_d02_2026-09-20_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_13:00:00
+wrffirechemi_d02_2026-09-20_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_14:00:00
+wrffirechemi_d02_2026-09-20_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_15:00:00
+wrffirechemi_d02_2026-09-20_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_16:00:00
+wrffirechemi_d02_2026-09-20_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_17:00:00
+wrffirechemi_d02_2026-09-20_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_18:00:00
+wrffirechemi_d02_2026-09-20_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_19:00:00
+wrffirechemi_d02_2026-09-20_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_20:00:00
+wrffirechemi_d02_2026-09-20_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_21:00:00
+wrffirechemi_d02_2026-09-20_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_22:00:00
+wrffirechemi_d02_2026-09-20_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-20_23:00:00
+wrffirechemi_d02_2026-09-21_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_00:00:00
+wrffirechemi_d02_2026-09-21_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_01:00:00
+wrffirechemi_d02_2026-09-21_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_02:00:00
+wrffirechemi_d02_2026-09-21_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_03:00:00
+wrffirechemi_d02_2026-09-21_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_04:00:00
+wrffirechemi_d02_2026-09-21_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_05:00:00
+wrffirechemi_d02_2026-09-21_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_06:00:00
+wrffirechemi_d02_2026-09-21_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_07:00:00
+wrffirechemi_d02_2026-09-21_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_08:00:00
+wrffirechemi_d02_2026-09-21_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_09:00:00
+wrffirechemi_d02_2026-09-21_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_10:00:00
+wrffirechemi_d02_2026-09-21_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_11:00:00
+wrffirechemi_d02_2026-09-21_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_12:00:00
+wrffirechemi_d02_2026-09-21_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_13:00:00
+wrffirechemi_d02_2026-09-21_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_14:00:00
+wrffirechemi_d02_2026-09-21_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_15:00:00
+wrffirechemi_d02_2026-09-21_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_16:00:00
+wrffirechemi_d02_2026-09-21_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_17:00:00
+wrffirechemi_d02_2026-09-21_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_18:00:00
+wrffirechemi_d02_2026-09-21_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_19:00:00
+wrffirechemi_d02_2026-09-21_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_20:00:00
+wrffirechemi_d02_2026-09-21_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_21:00:00
+wrffirechemi_d02_2026-09-21_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_22:00:00
+wrffirechemi_d02_2026-09-21_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-21_23:00:00
+wrffirechemi_d02_2026-09-22_00:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_00:00:00
+wrffirechemi_d02_2026-09-22_01:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_01:00:00
+wrffirechemi_d02_2026-09-22_02:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_02:00:00
+wrffirechemi_d02_2026-09-22_03:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_03:00:00
+wrffirechemi_d02_2026-09-22_04:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_04:00:00
+wrffirechemi_d02_2026-09-22_05:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_05:00:00
+wrffirechemi_d02_2026-09-22_06:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_06:00:00
+wrffirechemi_d02_2026-09-22_07:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_07:00:00
+wrffirechemi_d02_2026-09-22_08:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_08:00:00
+wrffirechemi_d02_2026-09-22_09:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_09:00:00
+wrffirechemi_d02_2026-09-22_10:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_10:00:00
+wrffirechemi_d02_2026-09-22_11:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_11:00:00
+wrffirechemi_d02_2026-09-22_12:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_12:00:00
+wrffirechemi_d02_2026-09-22_13:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_13:00:00
+wrffirechemi_d02_2026-09-22_14:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_14:00:00
+wrffirechemi_d02_2026-09-22_15:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_15:00:00
+wrffirechemi_d02_2026-09-22_16:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_16:00:00
+wrffirechemi_d02_2026-09-22_17:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_17:00:00
+wrffirechemi_d02_2026-09-22_18:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_18:00:00
+wrffirechemi_d02_2026-09-22_19:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_19:00:00
+wrffirechemi_d02_2026-09-22_20:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_20:00:00
+wrffirechemi_d02_2026-09-22_21:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_21:00:00
+wrffirechemi_d02_2026-09-22_22:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_22:00:00
+wrffirechemi_d02_2026-09-22_23:00:00 -> /home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/wrffirechemi_d02_2026-09-22_23:00:00
+$ cd '/home/wrf/Build_WRF/WRF-4.6.1-ARW/run' && find . -maxdepth 1 -type l -printf '%f -> %l\n' | grep -Ev '\.TBL|_DATA|\.formatted|\.dat$' | sort
+CAMtr_volume_mixing_ratio -> CAMtr_volume_mixing_ratio.SSP245
+ndown.exe -> ../main/ndown.exe
+real.exe -> ../main/real.exe
+tc.exe -> ../main/tc.exe
+wrf.exe -> ../main/wrf.exe
+$ cd '/home/wrf/Build_WRF/WRF-4.6.1-Hydro/run' && find . -maxdepth 1 -type l -printf '%f -> %l\n' | grep -Ev '\.TBL|_DATA|\.formatted|\.dat$' | sort
+CAMtr_volume_mixing_ratio -> CAMtr_volume_mixing_ratio.SSP245
+ndown.exe -> ../main/ndown.exe
+real.exe -> ../main/real.exe
+tc.exe -> ../main/tc.exe
+$ cd '/home/wrf/Build_WRF/WRF-Hydro-5.3.0-offline/run' && find . -maxdepth 1 -type l -printf '%f -> %l\n' | grep -Ev '\.TBL|_DATA|\.formatted|\.dat$' | sort
+$ cd '/home/wrf/Build_WRF/WRFDA-4.6.1/var/run' && find . -maxdepth 1 -type l -printf '%f -> %l\n' | grep -Ev '\.TBL|_DATA|\.formatted|\.dat$' | sort
+be.dat -> be.dat.cv3
+crtm_coeffs -> /glade/work/wrfhelp/WRFDA_files/crtm_coeffs_2.3.0
+da_update_bc.exe -> /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_update_bc.exe
+da_wrfvar.exe -> /home/wrf/Build_WRF/WRFDA-4.6.1/var/build/da_wrfvar.exe
+fg -> /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/wrfinput_d01
+wrfbdy_d01 -> /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/wrfbdy_d01
+wrfinput_d01 -> /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/wrfinput_d01
+$ cd '/home/wrf/Build_WRF/WRFDA-4.6.1/var/obsproc' && find . -maxdepth 1 -type l -printf '%f -> %l\n' | grep -Ev '\.TBL|_DATA|\.formatted|\.dat$' | sort
+obsproc.exe -> src/obsproc.exe
+
+===== PATCH_DAN_SETELAN_KHUSUS =====
+$ grep -n 'max_files *=' '/home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/fire_emis.f90' '/home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/fire_emis.base.f90'
+/home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/fire_emis.f90:22:   integer, parameter :: max_files = 366
+/home/wrf/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src/fire_emis.base.f90:22:   integer, parameter :: max_files = 366
+$ grep -n 'PATCH-BuildWRF' '/home/wrf/Build_WRF/WRF-4.6.1-CHEM/chem/module_input_chem_data.F'
+842:         IF ( is < 1 .OR. is > lo ) THEN   ! PATCH-BuildWRF make_chem_profile: peta kosong (MOZCART dll) -> 0, ditimpa mozbc
+$ ls -l --time-style=+%F_%R '/home/wrf/Build_WRF/WRF-4.6.1-CHEM/chem/module_input_chem_data.o' '/home/wrf/Build_WRF/WRF-4.6.1-CHEM/main/wrf.exe' '/home/wrf/Build_WRF/WRF-4.6.1-CHEM/main/real.exe'
+-rw-rw-r-- 1 wrf wrf   189616 2026-12-23_17:05 /home/wrf/Build_WRF/WRF-4.6.1-CHEM/chem/module_input_chem_data.o
+-rwxrwxr-x 1 wrf wrf 66398600 2026-12-23_17:28 /home/wrf/Build_WRF/WRF-4.6.1-CHEM/main/real.exe
+-rwxrwxr-x 1 wrf wrf 88722312 2026-12-23_17:28 /home/wrf/Build_WRF/WRF-4.6.1-CHEM/main/wrf.exe
+$ cd '/home/wrf/Build_WRF/WRF-4.6.1-CHEM/run' && ls -l namelist.input* 2>&1
+-rw-r--r-- 1 wrf wrf 9777 Dec 24 11:00 namelist.input
+-rw-r--r-- 1 wrf wrf 9731 Dec 23 17:28 namelist.input.backup.2026-12-23_17_28_34
+-rw-r--r-- 1 wrf wrf 3743 Dec 23 09:22 namelist.input.bawaan
+
+===== ISI_DATA =====
+$ cd '/home/wrf/DATA/.' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ."; ls | head -12
+[4 file, 59G] .
+EDGAR2022_MOZART
+OMI
+README.txt
+WACCM
+dem
+edgar_2022
+era5
+finn
+genbe_fc
+genbe_gfs
+gfs
+imerg
+$ cd '/home/wrf/DATA/./EDGAR2022_MOZART' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./EDGAR2022_MOZART"; ls | head -12
+[26 file, 6.7G] ./EDGAR2022_MOZART
+EDGAR_2022_emi_BC.0.1x0.1.nc
+EDGAR_2022_emi_BIGALK.0.1x0.1.nc
+EDGAR_2022_emi_BIGENE.0.1x0.1.nc
+EDGAR_2022_emi_C2H4.0.1x0.1.nc
+EDGAR_2022_emi_C2H5OH.0.1x0.1.nc
+EDGAR_2022_emi_C2H6.0.1x0.1.nc
+EDGAR_2022_emi_C3H6.0.1x0.1.nc
+EDGAR_2022_emi_C3H8.0.1x0.1.nc
+EDGAR_2022_emi_CH2O.0.1x0.1.nc
+EDGAR_2022_emi_CH3CHO.0.1x0.1.nc
+EDGAR_2022_emi_CH3COCH3.0.1x0.1.nc
+EDGAR_2022_emi_CH3OH.0.1x0.1.nc
+$ cd '/home/wrf/DATA/./OMI' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./OMI"; ls | head -12
+[1 file, 189] ./OMI
+README.txt
+$ cd '/home/wrf/DATA/./WACCM' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./WACCM"; ls | head -12
+[3 file, 14K] ./WACCM
+TUTORIAL_WACCM.txt
+gabung_waccm.py
+unduh.sh
+$ cd '/home/wrf/DATA/./dem' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./dem"; ls | head -12
+[1 file, 87M] ./dem
+tiles
+unduh_dem.py
+$ cd '/home/wrf/DATA/./dem/tiles' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./dem/tiles"; ls | head -12
+[9 file, 87M] ./dem/tiles
+S06E105_FABDEM_V1-2.tif
+S06E106_FABDEM_V1-2.tif
+S06E107_FABDEM_V1-2.tif
+S07E105_FABDEM_V1-2.tif
+S07E106_FABDEM_V1-2.tif
+S07E107_FABDEM_V1-2.tif
+S08E105_FABDEM_V1-2.tif
+S08E106_FABDEM_V1-2.tif
+S08E107_FABDEM_V1-2.tif
+$ cd '/home/wrf/DATA/./edgar_2022' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./edgar_2022"; ls | head -12
+[0 file, 2.9G] ./edgar_2022
+BC
+CO
+NH3
+NMVOC
+NOx
+OC
+PM10
+PM2.5
+SO2
+$ cd '/home/wrf/DATA/./edgar_2022/BC' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./edgar_2022/BC"; ls | head -12
+[8 file, 300M] ./edgar_2022/BC
+bkl_AGRICULTURE_emi_nc.zip
+bkl_BUILDINGS_emi_nc.zip
+bkl_FUEL_EXPLOITATION_emi_nc.zip
+bkl_IND_COMBUSTION_emi_nc.zip
+bkl_IND_PROCESSES_emi_nc.zip
+bkl_POWER_INDUSTRY_emi_nc.zip
+bkl_TRANSPORT_emi_nc.zip
+bkl_WASTE_emi_nc.zip
+$ cd '/home/wrf/DATA/./edgar_2022/CO' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./edgar_2022/CO"; ls | head -12
+[8 file, 300M] ./edgar_2022/CO
+bkl_AGRICULTURE_emi_nc.zip
+bkl_BUILDINGS_emi_nc.zip
+bkl_FUEL_EXPLOITATION_emi_nc.zip
+bkl_IND_COMBUSTION_emi_nc.zip
+bkl_IND_PROCESSES_emi_nc.zip
+bkl_POWER_INDUSTRY_emi_nc.zip
+bkl_TRANSPORT_emi_nc.zip
+bkl_WASTE_emi_nc.zip
+$ cd '/home/wrf/DATA/./edgar_2022/NH3' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./edgar_2022/NH3"; ls | head -12
+[8 file, 320M] ./edgar_2022/NH3
+bkl_AGRICULTURE_emi_nc.zip
+bkl_BUILDINGS_emi_nc.zip
+bkl_FUEL_EXPLOITATION_emi_nc.zip
+bkl_IND_COMBUSTION_emi_nc.zip
+bkl_IND_PROCESSES_emi_nc.zip
+bkl_POWER_INDUSTRY_emi_nc.zip
+bkl_TRANSPORT_emi_nc.zip
+bkl_WASTE_emi_nc.zip
+$ cd '/home/wrf/DATA/./edgar_2022/NMVOC' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./edgar_2022/NMVOC"; ls | head -12
+[8 file, 445M] ./edgar_2022/NMVOC
+bkl_AGRICULTURE_emi_nc.zip
+bkl_BUILDINGS_emi_nc.zip
+bkl_FUEL_EXPLOITATION_emi_nc.zip
+bkl_IND_COMBUSTION_emi_nc.zip
+bkl_IND_PROCESSES_emi_nc.zip
+bkl_POWER_INDUSTRY_emi_nc.zip
+bkl_TRANSPORT_emi_nc.zip
+bkl_WASTE_emi_nc.zip
+$ cd '/home/wrf/DATA/./edgar_2022/NOx' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./edgar_2022/NOx"; ls | head -12
+[8 file, 315M] ./edgar_2022/NOx
+bkl_AGRICULTURE_emi_nc.zip
+bkl_BUILDINGS_emi_nc.zip
+bkl_FUEL_EXPLOITATION_emi_nc.zip
+bkl_IND_COMBUSTION_emi_nc.zip
+bkl_IND_PROCESSES_emi_nc.zip
+bkl_POWER_INDUSTRY_emi_nc.zip
+bkl_TRANSPORT_emi_nc.zip
+bkl_WASTE_emi_nc.zip
+$ cd '/home/wrf/DATA/./edgar_2022/OC' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./edgar_2022/OC"; ls | head -12
+[7 file, 286M] ./edgar_2022/OC
+bkl_AGRICULTURE_emi_nc.zip
+bkl_BUILDINGS_emi_nc.zip
+bkl_FUEL_EXPLOITATION_emi_nc.zip
+bkl_IND_COMBUSTION_emi_nc.zip
+bkl_POWER_INDUSTRY_emi_nc.zip
+bkl_TRANSPORT_emi_nc.zip
+bkl_WASTE_emi_nc.zip
+$ cd '/home/wrf/DATA/./edgar_2022/PM10' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./edgar_2022/PM10"; ls | head -12
+[8 file, 323M] ./edgar_2022/PM10
+bkl_AGRICULTURE_emi_nc.zip
+bkl_BUILDINGS_emi_nc.zip
+bkl_FUEL_EXPLOITATION_emi_nc.zip
+bkl_IND_COMBUSTION_emi_nc.zip
+bkl_IND_PROCESSES_emi_nc.zip
+bkl_POWER_INDUSTRY_emi_nc.zip
+bkl_TRANSPORT_emi_nc.zip
+bkl_WASTE_emi_nc.zip
+$ cd '/home/wrf/DATA/./edgar_2022/PM2.5' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./edgar_2022/PM2.5"; ls | head -12
+[8 file, 323M] ./edgar_2022/PM2.5
+bkl_AGRICULTURE_emi_nc.zip
+bkl_BUILDINGS_emi_nc.zip
+bkl_FUEL_EXPLOITATION_emi_nc.zip
+bkl_IND_COMBUSTION_emi_nc.zip
+bkl_IND_PROCESSES_emi_nc.zip
+bkl_POWER_INDUSTRY_emi_nc.zip
+bkl_TRANSPORT_emi_nc.zip
+bkl_WASTE_emi_nc.zip
+$ cd '/home/wrf/DATA/./edgar_2022/SO2' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./edgar_2022/SO2"; ls | head -12
+[8 file, 298M] ./edgar_2022/SO2
+bkl_AGRICULTURE_emi_nc.zip
+bkl_BUILDINGS_emi_nc.zip
+bkl_FUEL_EXPLOITATION_emi_nc.zip
+bkl_IND_COMBUSTION_emi_nc.zip
+bkl_IND_PROCESSES_emi_nc.zip
+bkl_POWER_INDUSTRY_emi_nc.zip
+bkl_TRANSPORT_emi_nc.zip
+bkl_WASTE_emi_nc.zip
+$ cd '/home/wrf/DATA/./era5' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./era5"; ls | head -12
+[2 file, 25M] ./era5
+kotak_105.5_108_-7.75_-5.25
+unduh_era5.py
+unduh_jakarta.log
+$ cd '/home/wrf/DATA/./era5/kotak_105.5_108_-7.75_-5.25' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./era5/kotak_105.5_108_-7.75_-5.25"; ls | head -12
+[119 file, 23M] ./era5/kotak_105.5_108_-7.75_-5.25
+e5.oper.an.sfc.128_134_sp.ll025sc.2025010100_2025013123.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025020100_2025022823.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025030100_2025033123.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025040100_2025043023.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025050100_2025053123.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025060100_2025063023.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025070100_2025073123.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025080100_2025083123.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025090100_2025093023.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025100100_2025103123.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025110100_2025113023.nc
+e5.oper.an.sfc.128_134_sp.ll025sc.2025120100_2025123123.nc
+$ cd '/home/wrf/DATA/./finn' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./finn"; ls | head -12
+[2 file, 2.7K] ./finn
+README.txt
+unduh.sh
+$ cd '/home/wrf/DATA/./genbe_fc' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./genbe_fc"; ls | head -12
+[1 file, 193] ./genbe_fc
+README.txt
+$ cd '/home/wrf/DATA/./genbe_gfs' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./genbe_gfs"; ls | head -12
+[1 file, 512] ./genbe_gfs
+unduh.sh
+$ cd '/home/wrf/DATA/./gfs' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./gfs"; ls | head -12
+[47 file, 23G] ./gfs
+gfs.0p25.2026011200.f000.grib2
+gfs.0p25.2026011200.f003.grib2
+gfs.0p25.2026011206.f000.grib2
+gfs.0p25.2026011206.f003.grib2
+gfs.0p25.2026011212.f000.grib2
+gfs.0p25.2026011212.f003.grib2
+gfs.0p25.2026011218.f000.grib2
+gfs.0p25.2026011218.f003.grib2
+gfs.0p25.2026011300.f000.grib2
+gfs.0p25.2026011300.f003.grib2
+gfs.0p25.2026011306.f000.grib2
+gfs.0p25.2026011306.f003.grib2
+$ cd '/home/wrf/DATA/./imerg' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./imerg"; ls | head -12
+[2 file, 800M] ./imerg
+kotak_105.65_107.95_-7.55_-5.25
+unduh_imerg.py
+unduh_jakarta.log
+$ cd '/home/wrf/DATA/./imerg/kotak_105.65_107.95_-7.55_-5.25' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./imerg/kotak_105.65_107.95_-7.55_-5.25"; ls | head -12
+[389 file, 16M] ./imerg/kotak_105.65_107.95_-7.55_-5.25
+imerg_20250101.nc
+imerg_20250102.nc
+imerg_20250103.nc
+imerg_20250104.nc
+imerg_20250105.nc
+imerg_20250106.nc
+imerg_20250107.nc
+imerg_20250108.nc
+imerg_20250109.nc
+imerg_20250110.nc
+imerg_20250111.nc
+imerg_20250112.nc
+$ cd '/home/wrf/DATA/./megan' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./megan"; ls | head -12
+[20 file, 23G] ./megan
+DSW.nc
+TAS.nc
+btr200121_30sec.nc
+hrb200121_30sec.nc
+isoall200021_30sec.nc
+laiv200301_30sec.nc
+laiv200302_30sec.nc
+laiv200303_30sec.nc
+laiv200304_30sec.nc
+laiv200305_30sec.nc
+laiv200306_30sec.nc
+laiv200307_30sec.nc
+$ cd '/home/wrf/DATA/./obs' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./obs"; ls | head -12
+[0 file, 3.4G] ./obs
+surface
+upper
+$ cd '/home/wrf/DATA/./obs/surface' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./obs/surface"; ls | head -12
+[2 file, 137M] ./obs/surface
+SURFACE_OBS:2026012100
+unduh.sh
+$ cd '/home/wrf/DATA/./obs/upper' && echo "[$(find . -maxdepth 1 -type f | wc -l) file, $(du -sh --apparent-size . | cut -f1)] ./obs/upper"; ls | head -12
+[2 file, 3.3G] ./obs/upper
+OBS:2026012100
+unduh.sh
+$ ls -lh '/home/wrf/DATA'/WACCM/waccm_*.nc '/home/wrf/DATA'/finn/*_from_img.nc 2>&1
+ls: cannot access '/home/wrf/DATA/WACCM/waccm_*.nc': No such file or directory
+ls: cannot access '/home/wrf/DATA/finn/*_from_img.nc': No such file or directory
+
+===== RUN_TERAKHIR =====
+$ cd '/home/wrf/Build_WRF/WRF-4.6.1-CHEM/run' && ls -lh wrfout_d0* wrfinput_d0* wrfbdy_d01 2>&1 | head; tail -3 rsl.out.0000 2>&1; pgrep -c wrf.exe
+-rw-rw-r-- 1 wrf wrf 1.2G Dec 23 18:47 wrfbdy_d01
+-rw-rw-r-- 1 wrf wrf 848M Dec 23 18:50 wrfinput_d01
+-rw-rw-r-- 1 wrf wrf 831M Dec 23 18:48 wrfinput_d01.sebelum_da
+-rw-rw-r-- 1 wrf wrf 1.4G Dec 23 18:12 wrfinput_d02
+-rw-rw-r-- 1 wrf wrf  72G Dec 27 12:00 wrfout_d01_2026-09-17_00:00:00
+Timing for Writing wrfout_d01_2026-09-22_00:00:00 for domain        1:   60.53760 elapsed seconds
+Timing for Writing restart for domain        1:  130.19360 elapsed seconds
+d01 2026-09-22_00:00:00 wrf: SUCCESS COMPLETE WRF
+0
+
+===== FILE_TEKS_BERUBAH_SETELAH_BUILD =====
+acuan: -rwxrwxr-x 1 wrf wrf 53433280 2026-12-23_07:45 /home/wrf/Build_WRF/WRF-4.6.1-ARW/main/wrf.exe
+4481 file -> file_berubah.txt (teks di antaranya ikut disalin)
+
+===== SIDIK_JARI_KIT_SERVER =====
+606 file -> kit_sha1.txt

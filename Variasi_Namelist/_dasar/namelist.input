@@ -1,0 +1,186 @@
+! ==========================================================================
+!  namelist.input -- WRF-Chem MOZCART 112 (+ MEGAN + FINN + WACCM), pasangan namelist.wps.
+!  Taruh di folder run: ~/Build_WRF/WRF-4.6.1-CHEM/run. File .inp ada di folder tool masing-masing.
+!  CONTOH AWAL = karhutla Kalimantan 17-21 Sep 2026, d01 9 km 357x373 + d02 3 km 469x517 (simetris, pusat 1.5N/114E).
+!  Kasus lain: ganti tanggal di &time_control + &domains (samakan dg namelist.wps). Opsi &chem tetap.
+!  Semua opsi &chem dicek di Registry/source WRF-Chem 4.6.1 (Des 2026).
+!
+!  SATU FILE untuk real.exe pertama DAN kedua. Yang diganti HANYA chem_opt di &chem:
+!    real.exe ke-1 : chem_opt = 0, 0      -> wrfinput/wrfbdy grid + met saja
+!    real.exe ke-2 : chem_opt = 112, 112  -> + spesies kimia + data MEGAN (wrfbiochemi)
+!    wrf.exe       : chem_opt = 112, 112
+!  (real.exe hanya menyentuh kimia bila chem_opt > 0, jadi opsi &chem lain aman dibiarkan.)
+!
+!  URUTAN (R = ~/Build_WRF/WRF-4.6.1-CHEM/run, T = ~/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main):
+!   0. WPS biasa (GEOGRID.TBL tetap .ARW; ARW_CHEM di WPS 4.6.0 cuma subset) -> link met_em ke R
+!   1. di R: real.exe (chem_opt=0)
+!   2. tiap tool di foldernya sendiri: link wrfinput masuk, jalankan, link hasil balik ke R
+!      (perintah persisnya ada di header tiap .inp):
+!      T/anthro_emiss/src : ./anthro_emis < mozcart.inp      -> wrfchemi_00z/12z_d0X  (auxinput5)
+!      T/megan_bio_emiss  : ./megan_bio_emiss < bioemis.inp  -> wrfbiochemi_d0X       (auxinput6)
+!      T/fire_emiss/src   : ./fire_emis < fire.inp           -> wrffirechemi_d0X_*    (auxinput7)
+!      T/wes_coldens      : ./exo_coldens <<< "&control domains=2 /" ; ./wesely <<< "&control domains=2 /"
+!                           -> exo_coldens_d0X, wrf_season_wes_usgs_d0X.nc
+!      sekali saja di R: wget https://www.acom.ucar.edu/wrf-chem/TUV.phot.bz2 && tar xjf TUV.phot.bz2  (phot_opt=4)
+!   3. di R: chem_opt = 112 -> real.exe ke-2
+!   4. T/mozbc: ./mozbc < mozbc.inp (d01 IC+BC, lalu domain=2/do_bc=.false.)  -- SETELAH real ke-2
+!      lalu CEK: python3 ~/BuildWRF/WRF-Chem-upgrade/cek_mozbc.py  (harus LULUS sebelum wrf.exe)
+!   5. di R: wrf.exe
+!
+!  LOKAL (WSL 7,7 GB): uji rantai dg max_dom = 1 (d01 saja). 2 domain penuh di VM.
+!  Output 3-jam-an (history_interval 180): wrfout kimia sangat besar (±95 spesies 3D).
+! ==========================================================================
+
+ &time_control
+ force_use_old_data                  = .true.,   ! file emisi anthro_emis/megan/fire tanpa penanda WRF v4 -> tanpa ini FATAL 'pre-v4'
+ run_days                            = 5,
+ run_hours                           = 0,
+ run_minutes                         = 0,
+ run_seconds                         = 0,
+ start_year                          = 2026, 2026,
+ start_month                         = 09,   09,
+ start_day                           = 17,   17,
+ start_hour                          = 00,   00,
+ end_year                            = 2026, 2026,
+ end_month                           = 09,   09,
+ end_day                             = 22,   22,
+ end_hour                            = 00,   00,
+ interval_seconds                    = 10800,
+ input_from_file                     = .true., .true.,
+ history_interval                    = 180,   180,
+ frames_per_outfile                  = 1000,  1000,
+ restart                             = .false.,
+ restart_interval                    = 1440,
+ io_form_history                     = 2,
+ io_form_restart                     = 2,
+ io_form_input                       = 2,
+ io_form_boundary                    = 2,
+ ! ---- emisi antropogenik: anthro_emis mode DIURNAL (io_style_emissions=1) ----
+ !      WRF menyusun sendiri nama wrfchemi_00z_d0X / wrfchemi_12z_d0X (12 jam per file)
+ auxinput5_inname                    = 'wrfchemi_<hr>z_d<domain>',
+ auxinput5_interval_m                = 60,    60,
+ frames_per_auxinput5                = 12,    12,
+ io_form_auxinput5                   = 2,
+ ! ---- biogenik MEGAN: dibaca real.exe ke-2 saja (masuk wrfinput) ----
+ auxinput6_inname                    = 'wrfbiochemi_d<domain>',
+ io_form_auxinput6                   = 2,
+ ! ---- kebakaran FINN (fire_emis): 1 file per jam, dibaca wrf.exe ----
+ auxinput7_inname                    = 'wrffirechemi_d<domain>_<date>',
+ auxinput7_interval_m                = 60,    60,
+ frames_per_auxinput7                = 1,     1,
+ io_form_auxinput7                   = 2,
+ /
+
+ &domains
+ time_step                           = 45,
+ time_step_fract_num                 = 0,
+ time_step_fract_den                 = 1,
+ max_dom                             = 1,
+ e_we                                = 357, 469,
+ e_sn                                = 373, 517,
+ e_vert                              = 45,   45,
+ dzstretch_s                         = 1.1,
+ p_top_requested                     = 5000,
+ num_metgrid_levels                  = 34,
+ num_metgrid_soil_levels             = 4,
+ dx                                  = 9000, 3000,
+ dy                                  = 9000, 3000,
+ grid_id                             = 1,    2,
+ parent_id                           = 1,    1,
+ i_parent_start                      = 1,   101,
+ j_parent_start                      = 1,   101,
+ parent_grid_ratio                   = 1,    3,
+ parent_time_step_ratio              = 1,    3,
+ feedback                            = 1,
+ smooth_option                       = 0,
+ /
+
+ &physics
+ physics_suite                       = 'tropical',
+ mp_physics                          = 6,    6,
+ cu_physics                          = 3,     0,      ! Grell-Freitas: skema cumulus lazim WRF-Chem (cu_diag=1 otomatis -> chem_conv_tr=1 sah)
+ ra_lw_physics                       = 4,    4,
+ ra_sw_physics                       = 4,    4,
+ bl_pbl_physics                      = 1,    1,
+ sf_sfclay_physics                   = 1,    1,
+ sf_surface_physics                  = 2,    2,
+ radt                                = 9,    9,
+ bldt                                = 0,    0,
+ cudt                                = 0,    0,
+ icloud                              = 1,
+ num_land_cat                        = 21,
+ sf_urban_physics                    = 1,    1,
+ fractional_seaice                   = 0,
+ /
+
+ &fdda
+ /
+
+ &dynamics
+ hybrid_opt                          = 2,
+ w_damping                           = 0,
+ diff_opt                            = 2,      2,
+ km_opt                              = 4,      4,
+ diff_6th_opt                        = 0,      0,
+ diff_6th_factor                     = 0.12,   0.12,
+ base_temp                           = 290.,
+ damp_opt                            = 3,
+ zdamp                               = 5000.,  5000.,
+ dampcoef                            = 0.2,    0.2,
+ khdif                               = 0,      0,
+ kvdif                               = 0,      0,
+ non_hydrostatic                     = .true., .true.,
+ moist_adv_opt                       = 2,      2,
+ scalar_adv_opt                      = 2,      2,
+ chem_adv_opt                        = 2,      2,
+ tke_adv_opt                         = 2,      2,
+ gwd_opt                             = 1,      0,
+ /
+
+ &bdy_control
+ spec_bdy_width                      = 5,
+ specified                           = .true.,
+ /
+
+ &grib2
+ /
+
+ ! =========================================================================
+ !  &chem -- MOZCART (gas MOZART + aerosol GOCART). Dicek di Registry 4.6.1.
+ ! =========================================================================
+ &chem
+ chem_opt                            = 112,    112,      ! 0 utk real ke-1  ->  112, 112 utk real ke-2 & wrf.exe
+ kemit                               = 1,             ! = emissions_zdim_stag di mozcart.inp (1 = permukaan)
+ io_style_emissions                  = 1,             ! diurnal 00z/12z (mozcart.inp serial_output=.false.)
+ emiss_opt                           = 8,     8,      ! mozcem: CO NO NO2 13 VOC SO2 NH3 PM2.5 PM10 BC OC
+ emiss_inpt_opt                      = 111,   111,    ! emiss_inpt_mozcem (harus > 0 agar emisi dihitung)
+ bio_emiss_opt                       = 3,     3,      ! MEGAN (wrfbiochemi)
+ ne_area                             = 200,           ! MEGAN wajib ne_area >= num_chem (±97)
+ biomass_burn_opt                    = 2,     2,      ! kebakaran spesies MOZART (FINN, wrffirechemi)
+ plumerisefire_frq                   = 30,    30,     ! plume rise tiap 30 menit
+ chem_in_opt                         = 0,     0,      ! WAJIB 0 (1 = baca kimia run sebelumnya -> gagal)
+ have_bcs_chem                       = .true., .false.,  ! BC kimia d01 dari wrfbdy (mozbc); d02 dari induk
+ phot_opt                            = 4,     4,      ! TUV (butuh DATAE1/ DATAJ1/ wrf_tuv_xsqy.nc)
+ photdt                              = 30,    30,     ! menit
+ bioemdt                             = 30,    30,     ! menit
+ chemdt                              = 1.5,   1.5,    ! menit: kimia tiap 2 langkah d01 (45 s), 6 langkah d02 (15 s)
+ gas_drydep_opt                      = 1,     1,      ! Wesely (butuh wrf_season_wes_usgs_d0X.nc)
+ aer_drydep_opt                      = 1,     1,
+ gaschem_onoff                       = 1,     1,
+ aerchem_onoff                       = 1,     1,
+ wetscav_onoff                       = 1,     1,
+ cldchem_onoff                       = 0,     0,
+ vertmix_onoff                       = 1,     1,
+ chem_conv_tr                        = 1,     0,      ! d02 tanpa cumulus
+ conv_tr_wetscav                     = 1,     0,
+ conv_tr_aqchem                      = 0,     0,
+ seas_opt                            = 1,             ! garam laut GOCART (tanpa file tambahan)
+ dust_opt                            = 0,             ! 1 butuh file latar GOCART (tidak ada); debu Borneo kecil
+ dmsemis_opt                         = 0,             ! 1 butuh file latar GOCART (tidak ada)
+ aer_ra_feedback                     = 0,     0,      ! uji pertama: tanpa umpan balik aerosol-radiasi
+ /
+
+ &namelist_quilt
+ nio_tasks_per_group                 = 0,
+ nio_groups                          = 1,
+ /

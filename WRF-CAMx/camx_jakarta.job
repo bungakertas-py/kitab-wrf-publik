@@ -1,0 +1,112 @@
+#!/bin/csh -f
+# =====================================================================
+# CAMx v7.32 -- Jakarta d01 (9 km, 65x65x16), 24-27 Nov 2025, CB6r4_CF
+# Run grid induk SAJA (Number_of_Grids=1). Nest d02 = penyempurnaan
+# (perlu re-window d02 agar align ke d01).
+#
+# TAHAP 1: biarkan Diagnostic_Error_Check = .true.  -> CAMx baca semua
+#          input, validasi setup, lalu BERHENTI (detik). Cek tak ada error.
+# TAHAP 2: ubah ke .false. lalu jalankan lagi untuk simulasi penuh.
+#
+# Jalankan:  csh /mnt/c/ModulCAMx/camx_jakarta.job |& tee camx_jakarta.log
+# =====================================================================
+setenv OMP_NUM_THREADS 4
+setenv OMP_STACKSIZE 128M
+limit stacksize unlimited
+
+set B    = /home/ayas/Build_WRF/WRF-CAMx
+set EXEC = $B/src/src.v7.32/CAMx.v7.32.noMPI.NCF4.gfortran
+
+cd $B/run
+mkdir -p outputs
+
+cat << ieof > CAMx.in
+
+ &CAMx_Control
+
+ Run_Message      = 'CAMx v7.32 Jakarta d01 24-27 Nov 2025 CB6r4 CF',
+
+ Time_Zone        = 0,
+ Restart          = .false.,
+ Start_Date_Hour  = 2025,11,24,0000,
+ End_Date_Hour    = 2025,11,27,0000,
+
+ Maximum_Timestep    = 15.,
+ Met_Input_Frequency = 60.,
+ Ems_Input_Frequency = 60.,
+ Output_Frequency    = 60.,
+
+ Map_Projection = 'LAMBERT',
+ UTM_Zone       = 0,
+ Longitude_Pole = 106.845,
+ Latitude_Pole  = -6.230,
+ True_Latitude1 = -6.998,
+ True_Latitude2 = -6.998,
+
+ Number_of_Grids      = 1,
+ Master_SW_XCoord     = -294.48884375,
+ Master_SW_YCoord     = -292.46484375,
+ Master_Cell_XSize    = 9.,
+ Master_Cell_YSize    = 9.,
+ Master_Grid_Columns  = 65,
+ Master_Grid_Rows     = 65,
+ Number_of_Layers     = 16,
+
+ Diagnostic_Error_Check = .false.,
+ Flexi_Nest             = .false.,
+ Advection_Solver       = 'PPM',
+ Vadvection_Solver      = 'IMPLICIT',
+ Chemistry_Solver       = 'EBI',
+ PiG_Submodel           = 'None',
+ Probing_Tool           = 'None',
+ Chemistry              = .true.,
+ Drydep_Model           = 'ZHANG03',
+ Bidi_NH3_Drydep        = .false.,
+ Wet_Deposition         = .true.,
+ ACM2_Diffusion         = .false.,
+ Surface_Model          = .false.,
+ Inline_Ix_Emissions    = 'BYPASS',
+ Super_Stepping         = .true.,
+ Gridded_Emissions      = .true.,
+ Point_Emissions        = .false.,
+ Ignore_Emission_Dates  = .true.,
+
+ Root_Output_Name         = 'outputs/CAMx.jakarta.nov2025',
+ Average_Output_3D        = .false.,
+ NetCDF_Format_Output     = .true.,
+ NetCDF_Use_Compression   = .false.,
+ Output_Species_Names(1)  = 'NO',
+ Output_Species_Names(2)  = 'NO2',
+ Output_Species_Names(3)  = 'O3',
+ Output_Species_Names(4)  = 'CO',
+ Output_Species_Names(5)  = 'SO2',
+ Output_Species_Names(6)  = 'HNO3',
+ Output_Species_Names(7)  = 'NH3',
+ Output_Species_Names(8)  = 'PNO3',
+ Output_Species_Names(9)  = 'PSO4',
+ Output_Species_Names(10) = 'PNH4',
+ Output_Species_Names(11) = 'PEC',
+ Output_Species_Names(12) = 'HOA',
+ Output_Species_Names(13) = 'FPRM',
+ Output_Species_Names(14) = 'CPRM',
+
+ Chemistry_Parameters = '$B/testcase/inputs/CAMx7.32.chemparam.CB6r4_CF3_COMPLX',
+ Photolysis_Rates     = '$B/run/photo/tuv.CB6r4.jakarta',
+ Ozone_Column         = '$B/run/o3col/o3map.jakarta.nov2025',
+ Initial_Conditions   = '$B/run/icbc/ic.d01.nc',
+ Boundary_Conditions  = '$B/run/icbc/bc.d01.nc',
+ Top_Concentrations   = '$B/run/icbc/tc.d01.nc',
+ Master_Grid_Restart  = ' ',
+ Nested_Grid_Restart  = ' ',
+ PiG_Restart          = ' ',
+
+ Surface_Grid(1) = '$B/run/met/camx.lu.d01.nc',
+ Met3D_Grid(1)   = '$B/run/met/camx.3d.d01.nc',
+ Met2D_Grid(1)   = '$B/run/met/camx.2d.d01.nc',
+ Vdiff_Grid(1)   = '$B/run/met/camx.kv.d01.nc.YSU',
+ Emiss_Grid(1,1) = '$B/run/emiss/emiss.d01.nc',
+
+ /
+ieof
+
+$EXEC

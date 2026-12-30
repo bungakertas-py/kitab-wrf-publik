@@ -1,0 +1,71 @@
+WRF-Hydro siap-run: kasus jakarta  (wadah disiapkan pasang_hydro.sh, 2026-12-28 08:38)
+[HYDRO] = langkah/berkas yang TIDAK ada di WRF-ARW biasa.
+Sudah dipasang script:
+  WPS : /home/wrf/Build_WRF/WPS-4.6.0/namelist.wps
+  WRF : /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/namelist.input   (sf_surface_physics = 4 Noah-MP: wajib Hydro)
+  [HYDRO] /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/{hydro.namelist, HYDRO.TBL, CHANPARM.TBL}, folder DOMAIN/ (masih kosong, diisi langkah 3)
+  DA  : /home/wrf/Build_WRF/WRFDA-4.6.1/var/obsproc/namelist.obsproc, /home/wrf/Build_WRF/WRFDA-4.6.1/var/run/{namelist.input, parame.in}  (be.dat, fg, wrfinput_d01, wrfbdy_d01 sudah ter-link)
+
+# 1. Unduh data
+bash ~/DATA/unduh_data_wrf.sh gfs --mulai 2026012100 --sampai 2026012400 --tiap 6 --jam 0-3
+bash ~/DATA/unduh_data_wrf.sh obs --mulai 2026012100                 # hanya bila pakai DA
+
+# 2. WPS (sama dengan WRF-ARW)
+cd /home/wrf/Build_WRF/WPS-4.6.0
+./geogrid.exe > geogrid_run.log 2>&1; tail -1 geogrid_run.log  # -> geo_em.d01.nc, geo_em.d02.nc
+rm -f GRIBFILE.* FILE:*
+./link_grib.csh ~/DATA/gfs/gfs.0p25.*.f00[03].grib2           # folder gfs hanya berisi data kasus ini
+ln -sf ungrib/Variable_Tables/Vtable.GFS Vtable
+./ungrib.exe > ungrib_run.log 2>&1; tail -1 ungrib_run.log
+./metgrid.exe > metgrid_run.log 2>&1; tail -1 metgrid_run.log
+ls met_em.d0* | wc -l
+
+# 3. [HYDRO] GIS: DEM 30 m + geo_em.d02 -> grid routing 250 m (Fulldom_hires.nc dkk) -> run/DOMAIN
+cd /home/wrf/Build_WRF/WRF-Hydro-GIS/jakarta
+cp /home/wrf/Build_WRF/WPS-4.6.0/geo_em.d02.nc .
+source ~/miniforge3/bin/activate wrfh_gis_env
+python ~/DATA/dem/unduh_dem.py geo_em.d02.nc                  # ubin FABDEM -> ~/DATA/dem/tiles (yang sudah ada dilewati)
+BB=$(python -c "import netCDF4 as nc; d=nc.Dataset('geo_em.d02.nc'); la=d['XLAT_M'][0]; lo=d['XLONG_M'][0]; print(float(lo.min())-0.05, float(la.max())+0.05, float(lo.max())+0.05, float(la.min())-0.05)")
+echo $BB                                                       # kotak d02 + 0.05 derajat: W N E S
+gdalbuildvrt -overwrite dem.vrt ~/DATA/dem/tiles/*_FABDEM_V1-2.tif
+gdal_translate -co COMPRESS=LZW -projwin $BB dem.vrt dem_d02.tif
+python /home/wrf/Build_WRF/WRF-Hydro-GIS/wrfhydro_gis/Build_Routing_Stack.py -i geo_em.d02.nc -d dem_d02.tif -R 4   # -R = dx d02 / DXRT (1000/250); -t 200 & nama zip bawaan
+rm -rf /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/DOMAIN && mkdir /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/DOMAIN                            # kosongkan: hydro2dtbl.nc domain lama tak boleh tertinggal
+cd /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/DOMAIN
+python -m zipfile -e /home/wrf/Build_WRF/WRF-Hydro-GIS/jakarta/WRF_Hydro_routing_grids.zip .
+cp /home/wrf/Build_WRF/WPS-4.6.0/geo_em.d02.nc .
+conda deactivate
+ls                                                             # Fulldom_hires.nc, GWBASINS.nc, GWBUCKPARM.nc, GEOGRID_LDASOUT_Spatial_Metadata.nc, geo_em.d02.nc
+
+# 4. real.exe (+ cadangan IC/BC tanpa DA) (sama dengan WRF-ARW)
+cd /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run
+ln -sf /home/wrf/Build_WRF/WPS-4.6.0/met_em.d0* .
+mpirun -np 10 ./real.exe && tail -1 rsl.error.0000
+cp wrfinput_d01 wrfinput_d01.tanpaDA
+cp wrfbdy_d01 wrfbdy_d01.tanpaDA
+
+# 5. (opsional) WRFDA 3DVAR CV3, d01 (sama dengan WRF-ARW)
+cd /home/wrf/Build_WRF/WRFDA-4.6.1/var/obsproc
+cat ~/DATA/obs/surface/SURFACE_OBS:2026012100 ~/DATA/obs/upper/OBS:2026012100 > obs.2026012100
+./obsproc.exe >& obsproc.log && tail -20 obsproc.log
+cd /home/wrf/Build_WRF/WRFDA-4.6.1/var/run
+cp /home/wrf/Build_WRF/WRFDA-4.6.1/var/obsproc/obs_gts_2026-01-21_00:00:00.3DVAR ob.ascii
+./da_wrfvar.exe > da_wrfvar.log 2>&1
+grep -h "WRF-Var completed" da_wrfvar.log rsl.out.0000
+./da_update_bc.exe > da_update_bc.log 2>&1; tail -2 da_update_bc.log
+cp wrfvar_output /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/wrfinput_d01
+
+# 6. WRF + Hydro (perintah sama dengan WRF-ARW; [HYDRO] wrf.exe membaca hydro.namelist + DOMAIN/)
+cd /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run
+nohup mpirun -np 10 ./wrf.exe > wrf_run.log 2>&1 & disown    # [HYDRO] run/wrf.exe = pembungkus btl self,tcp (lihat isi: cat wrf.exe)
+tail -f rsl.error.0000                                         # selesai: SUCCESS COMPLETE WRF
+tail -20 diag_hydro.00000                                      # [HYDRO] log bagian hidrologi
+# [HYDRO] keluaran tambahan: *.CHRTOUT_DOMAIN1 (debit sungai), *.CHRTOUT_GRID1 (debit grid), *.RTOUT_DOMAIN1 (genangan),
+#         *.GWOUT_DOMAIN1 (air tanah)
+
+# GANTI DOMAIN / TANGGAL: edit namelist.wps, namelist.input (run), namelist.obsproc & namelist.input WRFDA (var/run),
+#   lalu ulangi langkah 1-6 (GIS langkah 3 wajib diulang karena geo_em.d02 berubah).
+# [HYDRO] WADUK (sebelum langkah 6):
+#  a. taruh waduk.shp + .shx + .dbf + .prj di /home/wrf/Build_WRF/WRF-Hydro-GIS/jakarta/  (poligon harus memotong sungai)
+#  b. langkah 3 dengan tambahan  -l waduk.shp  di baris Build_Routing_Stack  -> LAKEPARM.nc ikut di run/DOMAIN
+#  c. nano /home/wrf/Build_WRF/WRF-4.6.1-Hydro/run/hydro.namelist  -> hapus ! di depan route_lake_f, dan outlake = 1  (baris bertanda WADUK:)

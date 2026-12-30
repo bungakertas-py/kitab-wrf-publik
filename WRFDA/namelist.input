@@ -1,0 +1,13 @@
+&domains
+ max_dom              = 2
+ e_we                 = 16, 16
+ e_sn                 = 16, 16
+ dx                   = 7998
+ dy                   = 7998
+ grid_id              = 1, 2
+ parent_id            = 1, 1
+ i_parent_start       = 1, 6
+ j_parent_start       = 1, 6
+ parent_grid_ratio    = 1, 3
+/
+

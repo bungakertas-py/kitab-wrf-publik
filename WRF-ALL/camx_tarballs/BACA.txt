@@ -1,0 +1,5 @@
+Tarball CAMx TIDAK disertakan (perangkat lunak berlisensi, registrasi per pengguna di https://www.camx.com).
+Daftar sendiri, unduh 6 file berikut, taruh di folder ini, lalu: bash ~/BuildWRF/WRF-ALL/BuildWRF4.6.1Gacor.bash -camx
+  CAMx_v7.32.src.250801.tgz   v7.32.specific.inputs.250801.tgz   wrfcamx_v5.2.10Jan22.tgz
+  o3map.31may20.tgz           tuv4.8.camx7.30.24jun24.tgz        mozart2camx.26mar24.tgz
+Tanpa file ini, -all tetap jalan: tahap CAMx dilewati dengan peringatan.

@@ -1,0 +1,39 @@
+!======================================================================
+!  mozbc.inp -- IC/BC kimia dari WACCM (CESM2) untuk WRF-Chem MOZCART (chem_opt = 112)
+!  Peta spesies = panduan resmi NCAR "CESM-WRFchem_aerosols_20190822.pdf" (repo mozbc):
+!  gas MOZART (tol = TOLUENE+BENZENE+XYLENES untuk MOZCART) + aerosol MAM4 -> GOCART.
+!
+!  Taruh & jalankan di ~/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/mozbc, SETELAH real.exe KE-2 (chem_opt=112):
+!      R=~/Build_WRF/WRF-4.6.1-CHEM/run
+!      ln -sf $R/wrfinput_d0* $R/wrfbdy_d01 $R/met_em.d0* .   (mozbc menulis LANGSUNG ke file asli di run lewat link;
+!                                                             met_em untuk PSFC)
+!      d01 (IC + BC) : domain = 1, do_bc = .true.   -> ./mozbc < mozbc.inp > mozbc_d01.log
+!      d02 (IC saja) : domain = 2, do_bc = .false.  -> ./mozbc < mozbc.inp > mozbc_d02.log
+!  WACCM 6-jam-an boleh untuk batas WRF 3-jam-an: mozbc menginterpolasi waktu (mo_mozart_lib lotim).
+!  Path relatif terhadap folder mozbc; dir_* WAJIB diakhiri '/'.
+!======================================================================
+&control
+ domain          = 2                        ! GANTI: 1 lalu 2
+ do_bc           = .false.                   ! GANTI: .true. utk d01, .false. utk d02
+ do_ic           = .true.
+ dir_wrf         = './'
+ dir_moz         = '../../../../DATA/WACCM/'
+ fn_moz          = 'waccm_20260916_20260922.nc'   ! GANTI: nama file dari email form WACCM
+ moz_var_suffix  = ''                       ! WACCM form: nama polos (O3, bukan O3_VMR_inst)
+ def_missing_var = .true.
+ spc_map = 'o3 -> O3', 'n2o -> N2O', 'no -> NO', 'no2 -> NO2', 'nh3 -> NH3', 'hno3 -> HNO3',
+           'hno4 -> HO2NO2', 'n2o5 -> N2O5', 'h2o2 -> H2O2', 'ch4 -> CH4', 'co -> CO',
+           'ch3ooh -> CH3OOH', 'hcho -> CH2O', 'ch3oh -> CH3OH', 'c2h4 -> C2H4',
+           'ald -> CH3CHO', 'acet -> CH3COCH3', 'mgly -> CH3COCHO', 'pan -> PAN', 'mpan -> MPAN',
+           'macr -> MACR', 'mvk -> MVK', 'c2h6 -> C2H6', 'c3h6 -> C3H6', 'c3h8 -> C3H8',
+           'c2h5oh -> C2H5OH', 'c10h16 -> MTERP', 'isopr -> ISOP', 'acetol -> HYAC', 'mek -> MEK',
+           'bigene -> BIGENE', 'bigalk -> BIGALK', 'tol -> TOLUENE+BENZENE+XYLENES',
+           'cres -> CRESOL', 'dms -> DMS', 'so2 -> SO2',
+           'BC1 -> 1.0*bc_a4;1.e9', 'BC2 -> 1.0*bc_a1;1.e9',
+           'OC1 -> 1.0*pom_a4;1.e9', 'OC2 -> 1.0*pom_a1;1.e9',
+           'SEAS_1 -> 1.0*ncl_a1+1.0*ncl_a2;1.e9', 'SEAS_2 -> 0.5*ncl_a3;1.e9',
+           'SEAS_3 -> 0.5*ncl_a3;1.e9', 'SEAS_4 -> 0.0*ncl_a3;1.e9',
+           'DUST_1 -> 0.02*dst_a3;1.e9', 'DUST_2 -> 0.93*dst_a3;1.e9', 'DUST_3 -> 0.05*dst_a3;1.e9',
+           'DUST_4 -> 0.0*dst_a3;1.e9', 'DUST_5 -> 0.0*dst_a3;1.e9'
+/
+!  Setelah file WACCM datang, cek semua nama sisi kanan ada:  ncdump -h <file> | grep -E 'float (O3|bc_a4|ncl_a3|dst_a3)\('

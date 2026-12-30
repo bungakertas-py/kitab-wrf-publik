@@ -1,0 +1,35 @@
+!======================================================================
+!  fire.inp -- namelist fire_emis: FINN v2 (speciasi MOZART) -> wrffirechemi untuk MOZCART
+!  (biomass_burn_opt = 2, auxinput7). Dasar: contoh resmi example_finn15_wrf.inp, kolom FINN v2.9.
+!  Taruh & jalankan di ~/Build_WRF/WRF-Chem-Tools/WRF-Chem-Preprocessing-Tools-main/fire_emiss/src, setelah real.exe ke-1:
+!      ln -sf ~/Build_WRF/WRF-4.6.1-CHEM/run/wrfinput_d0* .
+!      ./fire_emis < fire.inp > fire.log
+!      ln -sf $PWD/wrffirechemi_d0* ~/Build_WRF/WRF-4.6.1-CHEM/run/
+!  Hasil: wrffirechemi_d0X_<tanggal>_<jam>:00:00 (24 file per hari per domain, siklus diurnal).
+!  FINN dari ~/DATA/finn (bash ~/DATA/finn/unduh.sh), lalu: gunzip -k ~/DATA/finn/FINN*_<tgl>.txt.gz
+!  Path relatif terhadap folder fire_emiss/src; directory WAJIB diakhiri '/'. Contoh = Kalimantan 17-21 Sep 2026.
+!======================================================================
+&control
+ domains         = 2                                  ! GANTI: = max_dom
+ start_date      = '2026-09-17',                      ! GANTI: hari pertama simulasi
+ end_date        = '2026-09-22',                      ! GANTI: hari terakhir (termasuk jam 00 akhir run)
+ fire_directory  = '../../../../../DATA/finn/'
+ fire_filename(1)= 'FINNv2.9.1_NRTmodvrs_MOZART_20260917.txt',   ! GANTI: satu file per hari
+ fire_filename(2)= 'FINNv2.9.1_NRTmodvrs_MOZART_20260918.txt',
+ fire_filename(3)= 'FINNv2.9.1_NRTmodvrs_MOZART_20260919.txt',
+ fire_filename(4)= 'FINNv2.9.1_NRTmodvrs_MOZART_20260920.txt',
+ fire_filename(5)= 'FINNv2.9.1_NRTmodvrs_MOZART_20260921.txt',
+ fire_filename(6)= 'FINNv2.9.1_NRTmodvrs_MOZART_20260922.txt',
+ wrf_directory   = './'
+ Model           = 'WRF'
+! 'spesies ebu WRF (biomassb_mozc) -> kolom FINN'. PM25/PM10 FINN sengaja TIDAK dipetakan:
+! WRF menambah ebu_pm25 ke p25 di samping ebu_oc/ebu_bc -> OC/BC terhitung ganda (module_add_emiss_burn.F).
+ wrf2fire_map = 'co -> CO', 'no -> NO', 'no2 -> NO2', 'so2 -> SO2', 'nh3 -> NH3',
+                'bigalk -> BIGALK', 'bigene -> BIGENE', 'c2h4 -> C2H4', 'c2h5oh -> CH3CH2OH',
+                'c2h6 -> C2H6', 'c3h6 -> C3H6', 'c3h8 -> C3H8', 'ch2o -> CH2O', 'ch3cho -> CH3CHO',
+                'ch3coch3 -> CH3COCH3', 'ch3oh -> CH3OH', 'mek -> MEK',
+                'toluene -> TOLUENE+BENZENE+XYLENE', 'c10h16 -> APIN+BPIN+LIMON+MYRC',
+                'ch3cooh -> CH3COOH', 'cres -> CRESOL', 'glyald -> GLYALD', 'mgly -> MGLY',
+                'acetol -> HYAC', 'isop -> ISOP', 'macr -> MACR', 'mvk -> MVK',
+                'oc -> OC;aerosol', 'bc -> BC;aerosol'
+/

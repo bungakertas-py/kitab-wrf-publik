@@ -1,0 +1,17 @@
+==========================================================================
+ VARIASI '4_banjir_jakarta' -- dibuat buat_domain.py (simetris, rasio 3, proporsi Kalimantan)
+ pusat -6.40/106.80 | d01 3 km 104x104: -7.79..-5.01N, 105.40..108.20E
+ d02 1 km 136x136: -7.01..-5.79N, 106.19..107.41E | margin 29 sel d01 tiap sisi
+ Opsi lain & tanggal = templat _dasar (kondisi server). Ganti tanggal per kasus.
+==========================================================================
+
+namelist.wps / namelist.input : e_we 104,136 | e_sn 104,136 | i/j_parent_start 30/30
+                                dx 3000,1000 m | time_step 15 s | radt 3 | cu_physics 0 (grey zone),0 | chem_conv_tr 0,0
+
+namelist.obsproc (WRFDA)      : PHIC=MOAD_CEN_LAT=-6.4 | XLONC=STANDARD_LON=106.8 | TRUELAT1=-6.4
+                                NESTIX=104,136 (e_sn) | NESTJX=104,136 (e_we) | DIS=3,1 | NESTI=NESTJ=1,30
+namelist.input WRFDA (var/run): e_we=104 e_sn=104 dx=dy=3000 cu_physics=0
+
+Kotak WACCM (d01 + 3 derajat) : python3 gabung_waccm.py --bbox -11 -2 102 112
+Kolom grid                    : d01 11 rb + d02 18 rb = 29 rb
+Taksiran RAM WRF-Chem         : ±8 GB (patokan Kalimantan 0,28 MB/kolom; WRF-ARW saja jauh lebih kecil)
